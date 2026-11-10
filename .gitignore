@@ -1,0 +1,16 @@
+# Data UCSF-PDGM (citra 143 GB dan data klinis) tidak ikut repository
+UCSF-PDGM-v5/
+UCSF-PDGM-metadata_v5.csv
+data/manifest.csv
+
+# Feature hasil ekstraksi dan checkpoint model (besar, bisa dibuat ulang)
+cache/
+outputs/checkpoints/
+outputs/archive/**/checkpoints/
+
+# Berkas sementara
+__pycache__/
+*.pyc
+.pytest_cache/
+*.ipynb.tmp
+.ipynb_checkpoints/

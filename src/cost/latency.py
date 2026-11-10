@@ -1,0 +1,120 @@
+"""§14 Latency wall-clock, throughput, overhead router.
+
+Batas: citra 2.5D sudah di RAM (CPU) -> ... -> probabilitas kembali ke CPU, torch.cuda.synchronize().
+Model refit outer fold cost.outer; pasien uji outer fold itu; bf16 autocast untuk seluruh metode.
+
+  latency batch 1   satu pasien per iterasi; 20 iterasi warmup dibuang, 100 diukur; median dan IQR
+  latency batched   batch 16 pasien, iterasi sama
+  throughput        N / T untuk seluruh pasien uji (batch 1 dan batch 16)
+  overhead router   router saja (pindah anchor router + router), cara yang sama
+
+Output: outputs/results/{backbone}/cost_latency.csv
+Jalankan:  python -m src.cost.latency --backbone dinov2_vitb14 [--patterns full|all]
+"""
+import argparse
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+import torch
+
+from src import paths
+from src.common import FULL_PATTERN, PATTERNS, get_device, pattern_str, pattern_tensor
+from src.config import BACKBONES, T1C
+from src.cost.common import CCFG, cost_configs, load_cost_backbones, load_cost_method, load_test_images
+from src.inference.end_to_end import EndToEnd
+from src.models.methods import Proposed
+
+
+def _sync(device):
+    if device.type == "cuda":
+        torch.cuda.synchronize()
+
+
+def time_calls(fn, batches, warmup, iters, device) -> np.ndarray:
+    """Waktu (ms) tiap panggilan; batches dipakai bergiliran."""
+    times = []
+    for it in range(warmup + iters):
+        args = batches[it % len(batches)]
+        _sync(device)
+        t0 = time.perf_counter()
+        fn(*args)
+        _sync(device)
+        if it >= warmup:
+            times.append((time.perf_counter() - t0) * 1e3)
+    return np.array(times)
+
+
+def make_batches(x, center, c_pat, bs):
+    N = x.shape[0]
+    return [(x[i: i + bs], center[i: i + bs], c_pat[i: i + bs]) for i in range(0, N, bs)]
+
+
+def stats(prefix, t):
+    q1, med, q3 = np.percentile(t, [25, 50, 75])
+    return {f"{prefix}_median_ms": med, f"{prefix}_q1_ms": q1, f"{prefix}_q3_ms": q3, f"{prefix}_iqr_ms": q3 - q1}
+
+
+def throughput(pipe, batches, device) -> float:
+    n = sum(b[0].shape[0] for b in batches)
+    _sync(device)
+    t0 = time.perf_counter()
+    for b in batches:
+        pipe(*b)
+    _sync(device)
+    return n / (time.perf_counter() - t0)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--backbone", required=True, choices=BACKBONES)
+    ap.add_argument("--patterns", choices=["full", "all"], default="all")
+    ap.add_argument("--warmup", type=int, default=CCFG["warmup"])
+    ap.add_argument("--iters", type=int, default=CCFG["iters"])
+    ap.add_argument("--batch-size", type=int, default=CCFG["batch_size"])
+    args = ap.parse_args(argv)
+
+    device = get_device()
+    torch.backends.cudnn.benchmark = False
+    backbones = load_cost_backbones(args.backbone, device)
+    pids, x, center = load_test_images()
+    N = len(pids)
+    pats = [FULL_PATTERN] if args.patterns == "full" else [FULL_PATTERN] + [p for p in PATTERNS if p != FULL_PATTERN]
+    print(f"{N} pasien uji outer fold {CCFG['outer']}, {len(pats)} pola, perangkat {torch.cuda.get_device_name() if device.type == 'cuda' else 'cpu'}")
+
+    rows = []
+    for cfg in cost_configs(args.backbone):
+        method = load_cost_method(args.backbone, cfg["method"], device)
+        pipe = EndToEnd(backbones, method, cfg["rule"], cfg["value"], device)
+        for pat in pats:
+            if cfg["label"] == "single_modality" and not pat[T1C]:
+                continue
+            c_all = pattern_tensor(pat, N, "cpu")
+            b1 = make_batches(x, center, c_all, 1)
+            bb = make_batches(x, center, c_all, args.batch_size)
+            n_exp = float(np.mean([pipe(*b)[1].sum(-1).float().mean().item() for b in bb]))
+            row = {"label": cfg["label"], "method": cfg["method"], "rule": cfg["rule"], "value": cfg["value"],
+                   "pattern": pattern_str(pat), "n_patients": N, "mean_experts": n_exp}
+            row.update(stats("batch1", time_calls(pipe, b1, args.warmup, args.iters, device)))
+            row.update(stats(f"batch{args.batch_size}", time_calls(pipe, bb, args.warmup, args.iters, device)))
+            row["throughput_batch1_per_s"] = throughput(pipe, b1, device)
+            row[f"throughput_batch{args.batch_size}_per_s"] = throughput(pipe, bb, device)
+            if isinstance(method, Proposed):
+                route = lambda xb, cb, ccb: pipe.route(xb, ccb).cpu()      # noqa: E731
+                row.update(stats("router_batch1", time_calls(route, b1, args.warmup, args.iters, device)))
+            rows.append(row)
+            print(f"{cfg['label']:<22} {pattern_str(pat)}  E|S| {n_exp:.2f}  "
+                  f"batch1 {row['batch1_median_ms']:.2f} ms  batch{args.batch_size} "
+                  f"{row[f'batch{args.batch_size}_median_ms']:.1f} ms")
+
+    out = pd.DataFrame(rows)
+    path = paths.results_dir(args.backbone) / "cost_latency.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(path, index=False)
+    print(f"tersimpan: {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,37 @@
+{
+  "created": "2026-11-03T12:16:45",
+  "selected": "dinov2_vitb14",
+  "candidates": {
+    "dinov2_vitb14": {
+      "config": "proposed_entropy",
+      "L_val_cv": {
+        "mean": 0.45130994677543645,
+        "per_fold": [
+          0.3719282388687134,
+          0.4451293428738912,
+          0.4611799895763397,
+          0.4884099145730337,
+          0.48990224798520404
+        ]
+      },
+      "auc_full": 0.9097183010226488,
+      "auc_mean15": 0.8726603509212205
+    },
+    "dinov2_lora": {
+      "config": "proposed_curriculum",
+      "L_val_cv": {
+        "mean": 0.46302913149197905,
+        "per_fold": [
+          0.3235272844632467,
+          0.41363834738731386,
+          0.4602526068687439,
+          0.5912340720494588,
+          0.5264933466911316
+        ]
+      },
+      "auc_full": 0.8945354162745467,
+      "auc_mean15": 0.8684568249785641
+    }
+  },
+  "rule": "rata-rata L_val 5 fold CV konfigurasi terpilih; lebih rendah terpilih"
+}

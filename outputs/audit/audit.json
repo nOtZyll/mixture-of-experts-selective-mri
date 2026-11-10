@@ -1,0 +1,151 @@
+{
+  "created": "2026-10-13T11:59:10",
+  "file_suffix": "_bias",
+  "all_passed": true,
+  "checks": {
+    "1_load": {
+      "passed": true,
+      "errors": [],
+      "patients": [
+        "UCSF-PDGM-0004",
+        "UCSF-PDGM-0005",
+        "UCSF-PDGM-0007",
+        "UCSF-PDGM-0008",
+        "UCSF-PDGM-0009"
+      ]
+    },
+    "2_counts": {
+      "passed": true,
+      "counts": {
+        "n_metadata_rows": 501,
+        "n_followup_metadata": 6,
+        "n_study_folders": 501,
+        "n_followup_folders": 6,
+        "n_patients": 495,
+        "grade": {
+          "2": 56,
+          "3": 43,
+          "4": 396
+        },
+        "class": {
+          "0": 99,
+          "1": 396
+        },
+        "idh": {
+          "wildtype": 392,
+          "mutant": 103
+        },
+        "idh_raw": {
+          "wildtype": 392,
+          "IDH1 p.R132H": 54,
+          "mutated (NOS)": 31,
+          "IDH1 p.R132C": 8,
+          "IDH1 p.R132G": 5,
+          "IDH1 p.R132S": 2,
+          "IDH2 p.R172K": 1,
+          "IDH2 p.Arg172Trp": 1,
+          "IDH1 p.Arg132His": 1
+        }
+      },
+      "differences_vs_reference": [],
+      "note": "lulus = angka tercatat; selisih terhadap §2.2 harus dijelaskan"
+    },
+    "3_completeness": {
+      "passed": true,
+      "n_complete": 495,
+      "incomplete": [],
+      "note": "pasien tidak lengkap dicatat di manifest (complete=0), tidak dihapus"
+    },
+    "4_filenames": {
+      "passed": true,
+      "used_suffixes": [
+        "_T1_bias.nii.gz",
+        "_T1c_bias.nii.gz",
+        "_T2_bias.nii.gz",
+        "_FLAIR_bias.nii.gz"
+      ],
+      "missing_per_suffix": {
+        "_T1_bias.nii.gz": 0,
+        "_T1c_bias.nii.gz": 0,
+        "_T2_bias.nii.gz": 0,
+        "_FLAIR_bias.nii.gz": 0
+      },
+      "all_suffix_counts": {
+        "_ADC.nii.gz": 501,
+        "_ASL.nii.gz": 501,
+        "_ASL_M0.nii.gz": 6,
+        "_DTI_eddy.eddy_rotated_bvecs": 501,
+        "_DTI_eddy_FA.nii.gz": 501,
+        "_DTI_eddy_L1.nii.gz": 501,
+        "_DTI_eddy_L2.nii.gz": 501,
+        "_DTI_eddy_L3.nii.gz": 501,
+        "_DTI_eddy_MD.nii.gz": 501,
+        "_DTI_eddy_noreg.nii.gz": 501,
+        "_DWI.nii.gz": 501,
+        "_DWI_bias.nii.gz": 501,
+        "_FLAIR.nii.gz": 501,
+        "_FLAIR_bias.nii.gz": 501,
+        "_SWI.nii.gz": 501,
+        "_SWI_bias.nii.gz": 501,
+        "_T1.nii.gz": 501,
+        "_T1_bias.nii.gz": 501,
+        "_T1c.nii.gz": 501,
+        "_T1c_bias.nii.gz": 501,
+        "_T2.nii.gz": 501,
+        "_T2_bias.nii.gz": 501,
+        "_brain_parenchyma_segmentation.nii.gz": 501,
+        "_brain_segmentation.nii.gz": 501,
+        "_tumor_segmentation.nii.gz": 501
+      }
+    },
+    "5_id_match": {
+      "passed": true,
+      "image_without_metadata": [],
+      "duplicate_metadata": [],
+      "metadata_without_image": [],
+      "unparsable_metadata_ids": []
+    },
+    "6_geometry": {
+      "passed": true,
+      "n_patients": 10,
+      "anomalies": [],
+      "axcodes": {
+        "LPS": 40
+      },
+      "spacing": {
+        "1.000x1.000x1.000": 40
+      },
+      "shape": {
+        "240x240x155": 40
+      },
+      "note": "lulus = tercatat; anomali dilaporkan"
+    },
+    "7_mask_identical": {
+      "passed": true,
+      "n_checked": 495,
+      "n_complete": 495,
+      "dice_min_overall": 0.25437328080550664,
+      "dice_min_excluding_documented": 0.9994059103663282,
+      "below_threshold_unexplained": [],
+      "documented_anomalies": [
+        {
+          "pid": "UCSF-PDGM-0016",
+          "dice_min": 0.25437328080550664,
+          "reason": "T1_bias tidak di-skull-strip (seluruh volume bukan nol); T1 mentah dan 3 modalitas lain normal. Dice 0.254"
+        },
+        {
+          "pid": "UCSF-PDGM-0435",
+          "dice_min": 0.9887686010877668,
+          "reason": "mask T2/FLAIR berbeda ~1% voxel di tepi otak dari T1/T1c (juga pada berkas mentah). Dice 0.989"
+        },
+        {
+          "pid": "UCSF-PDGM-0455",
+          "dice_min": 0.9896978740448975,
+          "reason": "mask keempat modalitas berbeda ~1% voxel di tepi otak (juga pada berkas mentah). Dice 0.990"
+        }
+      ],
+      "read_errors": [],
+      "note": "lulus = seluruh Dice >= ambang, kecuali anomali yang sudah diperiksa dan dicatat (configs/base.yaml)"
+    }
+  }
+}

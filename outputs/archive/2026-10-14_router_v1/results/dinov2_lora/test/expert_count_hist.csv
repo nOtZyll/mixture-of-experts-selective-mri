@@ -1,0 +1,7 @@
+condition,rule,frac_1,frac_2,frac_3,frac_4,mean_experts
+full,threshold,1.0,0.0,0.0,0.0,1.0
+full,top_k,1.0,0.0,0.0,0.0,1.0
+full,top_p,1.0,0.0,0.0,0.0,1.0
+all_patterns,threshold,1.0,0.0,0.0,0.0,1.0
+all_patterns,top_k,1.0,0.0,0.0,0.0,1.0
+all_patterns,top_p,1.0,0.0,0.0,0.0,1.0

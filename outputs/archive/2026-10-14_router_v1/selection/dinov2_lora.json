@@ -1,0 +1,28 @@
+{
+  "created": "2026-10-14T13:01:16",
+  "backbone": "dinov2_lora",
+  "selected": "proposed_curriculum",
+  "L_val_cv": {
+    "proposed_entropy": {
+      "mean": 0.44972669462362924,
+      "per_fold": [
+        0.2959830790758133,
+        0.4157872796058655,
+        0.4630753755569458,
+        0.577055295308431,
+        0.4967324435710907
+      ]
+    },
+    "proposed_curriculum": {
+      "mean": 0.4475675664345423,
+      "per_fold": [
+        0.29242023527622224,
+        0.4205121397972107,
+        0.46240238547325135,
+        0.5737091263135274,
+        0.4887939453125
+      ]
+    }
+  },
+  "rule": "rata-rata best L_val atas 5 fold CV; lebih rendah terpilih"
+}

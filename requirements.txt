@@ -1,0 +1,13 @@
+# technical.md Tabel 3.2. PyTorch dan torchvision dipasang dari index CUDA 12.8.
+torch==2.11.*
+torchvision==0.26.*
+nibabel==5.4.*
+scikit-learn==1.8.*
+optuna==4.9.*
+numpy==2.4.*
+scipy
+pandas
+pyarrow
+pyyaml
+matplotlib
+pytest

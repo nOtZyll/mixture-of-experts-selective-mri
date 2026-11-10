@@ -1,0 +1,144 @@
+"""Seluruh path berkas input dan output (technical.md §19).
+
+Artefak model dan pemilihan disimpan per outer fold: .../outer{o}/... Prediksi disimpan per set:
+  inner  prediksi out-of-fold inner CV (run cv0..cv4 tiap outer fold), dasar seluruh pemilihan
+  test   prediksi model refit tiap outer fold pada pasien ujinya; gabungan kelima outer fold = seluruh pasien
+"""
+from pathlib import Path
+
+from src.config import CFG, ROOT
+
+PRED_SETS = ("inner", "test")
+
+
+def _p(key: str) -> Path:
+    return ROOT / CFG["paths"][key]
+
+
+def outer_name(outer: int) -> str:
+    return f"outer{int(outer)}"
+
+
+def data_dir() -> Path:
+    return _p("data_dir")
+
+
+def metadata_csv() -> Path:
+    return _p("metadata")
+
+
+def manifest_csv() -> Path:
+    return _p("manifest")
+
+
+def splits_json() -> Path:
+    return _p("splits")
+
+
+def img_cache_dir() -> Path:
+    return _p("cache_img")
+
+
+def img_file(pid: str) -> Path:
+    return img_cache_dir() / f"{pid}.npz"
+
+
+def router_cache() -> Path:
+    return _p("cache_router")
+
+
+def feat_dir(backbone: str) -> Path:
+    """Backbone frozen: satu cache untuk semua run dan outer fold."""
+    return _p("cache_feat") / backbone
+
+
+def feat_file(backbone: str, pid: str) -> Path:
+    return feat_dir(backbone) / f"{pid}.npy"
+
+
+def outputs() -> Path:
+    return _p("outputs")
+
+
+def audit_dir() -> Path:
+    return outputs() / "audit"
+
+
+def preprocess_dir() -> Path:
+    return outputs() / "preprocess"
+
+
+def _ckpt(backbone: str, outer: int) -> Path:
+    return outputs() / "checkpoints" / backbone / outer_name(outer)
+
+
+def stage2_ckpt(backbone: str, outer: int, run: str) -> Path:
+    return _ckpt(backbone, outer) / "stage2" / f"{run}.pt"
+
+
+def stage2_epochs_json(backbone: str, outer: int) -> Path:
+    """Kurva inner CV gabungan dan jumlah epoch terpilih tiap modalitas (Tahap 2)."""
+    return _ckpt(backbone, outer) / "stage2" / "epochs.json"
+
+
+def usefulness_file(backbone: str, outer: int, run: str) -> Path:
+    """Logit expert cross-fit pasien train run itu, untuk target loss kegunaan (§9.4)."""
+    return _ckpt(backbone, outer) / "usefulness" / f"{run}.npz"
+
+
+def stage3_ckpt(backbone: str, outer: int, method: str, run: str) -> Path:
+    return _ckpt(backbone, outer) / "stage3" / method / f"{run}.pt"
+
+
+def stage3_epochs_json(backbone: str, outer: int, method: str) -> Path:
+    """Kurva inner CV dan epoch terpilih untuk metode yang tidak di-tuning (concat, static)."""
+    return _ckpt(backbone, outer) / "stage3" / method / "epochs.json"
+
+
+def tuning_json(backbone: str, outer: int, config: str) -> Path:
+    return outputs() / "tuning" / backbone / outer_name(outer) / f"{config}.json"
+
+
+def tuning_db(backbone: str, outer: int) -> Path:
+    return outputs() / "tuning" / backbone / outer_name(outer) / "optuna.db"
+
+
+def selection_json(backbone: str, outer: int) -> Path:
+    """Konfigurasi anti-collapse terpilih (entropy / curriculum) untuk outer fold ini."""
+    return outputs() / "selection" / backbone / f"{outer_name(outer)}.json"
+
+
+def operating_points_json(backbone: str, outer: int) -> Path:
+    return outputs() / "operating_points" / backbone / f"{outer_name(outer)}.json"
+
+
+def specialization_json(backbone: str, outer: int) -> Path:
+    return outputs() / "results" / backbone / "stage2" / f"{outer_name(outer)}_specialization.json"
+
+
+def predictions_root() -> Path:
+    return outputs() / "predictions"
+
+
+def predictions_dir(backbone: str, split_set: str) -> Path:
+    """split_set: 'inner' (out-of-fold inner CV) atau 'test' (outer fold, gabungan)."""
+    assert split_set in PRED_SETS, split_set
+    return predictions_root() / backbone / split_set
+
+
+def predictions_file(backbone: str, split_set: str, method: str) -> Path:
+    return predictions_dir(backbone, split_set) / f"{method}.parquet"
+
+
+def results_dir(backbone: str, split_set: str | None = None) -> Path:
+    d = outputs() / "results" / backbone
+    return d / split_set if split_set else d
+
+
+def figures_dir(backbone: str) -> Path:
+    return outputs() / "figures" / backbone
+
+
+def rel(path: Path) -> str:
+    """Path relatif terhadap root proyek, gaya POSIX, untuk disimpan di manifest."""
+    return Path(path).resolve().relative_to(ROOT).as_posix()

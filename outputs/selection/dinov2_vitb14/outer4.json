@@ -1,0 +1,11 @@
+{
+  "created": "2026-11-06T00:12:52",
+  "backbone": "dinov2_vitb14",
+  "outer": 4,
+  "selected": "proposed_entropy",
+  "L_cv": {
+    "proposed_entropy": 0.49053985399529604,
+    "proposed_curriculum": 0.4909647194564539
+  },
+  "rule": "objective inner CV TPE (L_val gabungan, epoch terpilih); lebih rendah terpilih"
+}

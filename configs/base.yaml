@@ -1,0 +1,141 @@
+# Seluruh konstanta technical.md §1, path, dan grid §12.1.
+# Path relatif terhadap root proyek (folder yang memuat folder configs/).
+
+paths:
+  data_dir: UCSF-PDGM-v5
+  metadata: UCSF-PDGM-metadata_v5.csv
+  manifest: data/manifest.csv
+  cache_img: cache/img
+  cache_feat: cache/feat
+  cache_router: cache/router_input.npz   # input router (dibangun dari cache/img)
+  splits: splits/folds.json
+  outputs: outputs
+
+modalities: [T1, T1c, T2, FLAIR]     # urutan indeks 0-3 di seluruh tensor dan vektor c
+file_suffix: _bias                   # berkas {sid}_{mod}_bias.nii.gz (keputusan 13 Okt 2026)
+
+audit:
+  n_load_check: 5        # §2.4 butir 1
+  n_geometry: 10         # §2.4 butir 6, minimal 10 pasien
+  mask_dice_min: 0.999   # §2.4 butir 7
+  # Anomali butir 7 yang sudah diperiksa (audit 13 Okt 2026). Tetap masuk analisis; common mask (irisan)
+  # memotong perbedaannya. Pasien lain dengan Dice < 0.999 tetap membuat butir 7 GAGAL.
+  mask_known_anomalies:
+    UCSF-PDGM-0016: "T1_bias tidak di-skull-strip (seluruh volume bukan nol); T1 mentah dan 3 modalitas lain normal. Dice 0.254"
+    UCSF-PDGM-0435: "mask T2/FLAIR berbeda ~1% voxel di tepi otak dari T1/T1c (juga pada berkas mentah). Dice 0.989"
+    UCSF-PDGM-0455: "mask keempat modalitas berbeda ~1% voxel di tepi otak (juga pada berkas mentah). Dice 0.990"
+  expected:              # §2.2, hanya pemeriksaan silang
+    n: 495
+    grade: {2: 56, 3: 43, 4: 396}
+    idh_mutant: 103
+
+preprocess:
+  n_anchors: 24          # proposal awal 16; diganti 24 setelah cek cakupan tumor (technical.md §3.1)
+  anchor_step: 3
+  image_size: 224
+  bbox_margin: 0.05
+  clip_percentiles: [1, 99]
+  n_visual: 10
+
+# Backbone frozen. base = model yang dimuat. Varian LoRA dikeluarkan dari pipeline (5 Nov 2026, nested CV).
+backbones:
+  dinov2_vitb14: {dim: 768, base: dinov2_vitb14, lora: false}
+  resnet34: {dim: 512, base: resnet34, lora: false}
+main_backbone: dinov2_vitb14
+sensitivity: [resnet34]
+
+lora:                    # technical.md §18.2; hanya dipakai src/models/lora.py (tidak aktif di pipeline)
+  rank: 8
+  alpha: 16
+  lr_lora: 1.0e-4
+  lr_head: 1.0e-3
+  weight_decay: 1.0e-4
+  batch_patients: 8      # pasien per langkah optimizer
+  micro_patients: 4      # pasien per forward (gradient accumulation) supaya muat di 32 GB
+  max_epochs: 100
+  patience: 10
+
+model:
+  d_a: 256
+  temperature: 1.0
+  router:                # versi 2 (14 Okt 2026): multi-anchor, pooling rata-rata + maksimum
+    n_anchors: 6         # anchor yang dibaca router, tersebar merata di jendela 24 anchor (channel tengah)
+    downsample: 2        # 224 -> 112
+    channels: [32, 64, 128, 128]
+    groups: 8
+    hidden: 128
+
+seeds:
+  split: 42
+  optuna: 2026
+  train: 0               # satu seed training
+  bootstrap: 7
+
+# Nested CV (5 Nov 2026): outer 5-fold atas seluruh pasien (tiap pasien tepat sekali menjadi pasien uji),
+# inner 5-fold di dalam data pengembangan tiap outer fold untuk seluruh pemilihan, lalu refit di data pengembangan.
+split:
+  n_outer_folds: 5
+  n_inner_folds: 5
+
+# Jumlah epoch dipilih dari kurva loss inner CV gabungan (tanpa early stopping per run), lalu dipakai tetap
+# untuk run inner dan refit. Kurva dihaluskan rata-rata bergerak sebelum argmin.
+epoch_selection:
+  smooth_window: 5
+
+stage2:
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  batch_size: 32
+  max_epochs: 100
+
+stage3:
+  batch_size: 32
+  max_epochs: 60            # kurva inner CV direkam sampai sini; epoch terpilih <= 60
+  modality_keep_prob: 0.5   # c_i ~ Bernoulli(0.5)
+  # Target loss kegunaan (§9.4). crossfit (v3, 3 Nov 2026): logit expert out-of-fold di dalam train run;
+  # in_sample (v2): logit expert Tahap 2 pada pasien train-nya sendiri.
+  usefulness_target: crossfit
+  usefulness_inner_folds: 5
+
+curriculum:
+  lam0: 0.3
+  E_c: 20
+
+tuning:
+  n_trials: 40
+  pruner_startup_trials: 5
+  pruner_warmup_steps: 1     # langkah = fold inner CV; prune paling cepat setelah fold ke-2
+  configs: [post_expert_gating, proposed_entropy, proposed_curriculum]
+  initial: {lr_head: 1.0e-3, lr_router: 1.0e-3, weight_decay: 1.0e-4, p_gate: 0.3, beta: 0.01,
+            lambda_use: 1.0, tau_use: 0.25}
+  space:
+    lr_head: [1.0e-5, 1.0e-2]
+    lr_router: [1.0e-4, 1.0e-2]   # batas bawah 1e-4 (v2): router harus benar-benar berlatih
+    weight_decay: [1.0e-6, 1.0e-2]
+    p_gate: [0.0, 0.5]
+    beta: [1.0e-4, 1.0]
+    lambda_use: [0.1, 10.0]     # bobot loss kegunaan expert (hanya metode yang diusulkan)
+    tau_use: [0.05, 1.0]        # temperatur target kegunaan
+
+decision_rules:
+  top_p: {start: 0.05, stop: 1.0, step: 0.05}
+  top_k: [1, 2, 3, 4]
+  threshold: {start: 0.0, stop: 0.5, step: 0.01}
+
+operating_point:
+  auc_margin: 0.01       # v2: pemilihan nilai operasional; margin non-inferiority tetap eval.ni_margin
+
+eval:
+  class_threshold: 0.5
+  ni_margin: 0.05
+  n_bootstrap: 10000      # uji non-inferiority
+  n_bootstrap_ci: 2000    # IK 95% metrik per tabel
+  qualitative_top_n: 10
+  qualitative_worst_frac: 0.05
+
+cost:
+  outer: 0               # model refit outer fold 0 dan pasien ujinya
+  run: final
+  warmup: 20
+  iters: 100
+  batch_size: 16
