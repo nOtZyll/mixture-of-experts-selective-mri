@@ -31,6 +31,26 @@ CV_RUNS = tuple(f"cv{k}" for k in range(N_INNER))      # inner CV di dalam satu 
 FINAL_RUN = "final"                                     # refit di data pengembangan outer fold
 ALL_RUNS = CV_RUNS + (FINAL_RUN,)
 
+# Final model: prosedur pemilihan yang sama dengan setiap outer fold, dijalankan pada SELURUH pasien
+# (5-fold CV di seluruh data untuk pemilihan, lalu refit di seluruh data). Tidak punya pasien uji;
+# performanya diperkirakan oleh nested CV. Dipakai seperti outer fold dengan kunci FULL.
+FULL = "full"
+
+
+def parse_outer(value):
+    """Kunci outer fold dari CLI / notebook: bilangan 0..N_OUTER-1 atau 'full' (final model)."""
+    if str(value) == FULL:
+        return FULL
+    o = int(value)
+    if o not in OUTER_FOLDS:
+        raise ValueError(f"outer fold {value} tidak ada (0..{N_OUTER - 1} atau '{FULL}')")
+    return o
+
+
+def outer_offset(outer) -> int:
+    """Offset seed per outer fold (sampler TPE, inner split): o untuk outer fold, N_OUTER untuk final model."""
+    return N_OUTER if outer == FULL else int(outer)
+
 
 def backbone_dim(backbone: str) -> int:
     return CFG["backbones"][backbone]["dim"]

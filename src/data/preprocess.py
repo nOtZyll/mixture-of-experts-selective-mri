@@ -1,10 +1,10 @@
-"""§3 Preprocessing: RAS+, normalisasi per pasien di dalam brain mask, 24 anchor 2.5D, crop + resize 224.
+"""§3 Preprocessing: RAS+, normalisasi per pasien di dalam brain mask, 28 anchor 2.5D, crop + resize 224.
 
 Output per pasien lengkap, float16:
   cache/img/{pid}.npz
-    x        (4, 24, 3, 224, 224)   modalitas × anchor × channel × H × W
+    x        (4, 28, 3, 224, 224)   modalitas × anchor × channel × H × W
     center   (4, 224, 224)          input router (slice pusat z_c)
-    anchors  (24,)                  indeks slice aksial anchor
+    anchors  (28,)                  indeks slice aksial anchor
     z_c, bbox (r0, c0, side)
 Laporan:
   outputs/preprocess/lesion_coverage.csv   cakupan lesi oleh anchor (segmentasi tumor HANYA untuk laporan)

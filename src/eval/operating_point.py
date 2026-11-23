@@ -19,7 +19,7 @@ import torch
 
 from src import paths
 from src.common import PATTERNS, now, pattern_str, pattern_tensor, save_json
-from src.config import BACKBONES, CFG, OUTER_FOLDS
+from src.config import BACKBONES, CFG, OUTER_FOLDS, parse_outer
 from src.inference.decision_rules import REFERENCE_VALUE, RULES, grid, select
 
 
@@ -66,8 +66,8 @@ def test_outers_predicted(backbone: str) -> set:
 
 def _inner(backbone: str, method: str, outer: int):
     from src.eval.metrics import load_predictions
-    d = load_predictions(backbone, "inner", method)
-    return d[d["outer"] == outer]
+    d = load_predictions(backbone, paths.inner_set(outer), method)
+    return d[d["outer"].astype(str) == str(outer)]
 
 
 def curves_from_inner(backbone: str, outer: int) -> dict:
@@ -211,7 +211,7 @@ def choose_outer(backbone: str, outer: int) -> dict:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backbone", required=True, choices=BACKBONES)
-    ap.add_argument("--outer", nargs="+", type=int, default=list(OUTER_FOLDS))
+    ap.add_argument("--outer", nargs="+", type=parse_outer, default=list(OUTER_FOLDS), help="0..4 atau full")
     ap.add_argument("--force", action="store_true", help="tulis ulang walau prediksi test sudah ada")
     args = ap.parse_args(argv)
 

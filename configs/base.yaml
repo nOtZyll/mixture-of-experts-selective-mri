@@ -30,7 +30,7 @@ audit:
     idh_mutant: 103
 
 preprocess:
-  n_anchors: 24          # proposal awal 16; diganti 24 setelah cek cakupan tumor (technical.md §3.1)
+  n_anchors: 28          # proposal awal 16; 24 setelah cek cakupan tumor (§3.1); 28 setelah EDA nb01b (§22 butir 46)
   anchor_step: 3
   image_size: 224
   bbox_margin: 0.05
@@ -59,7 +59,7 @@ model:
   d_a: 256
   temperature: 1.0
   router:                # versi 2 (14 Okt 2026): multi-anchor, pooling rata-rata + maksimum
-    n_anchors: 6         # anchor yang dibaca router, tersebar merata di jendela 24 anchor (channel tengah)
+    n_anchors: 6         # anchor yang dibaca router, tersebar merata di jendela 28 anchor (channel tengah)
     downsample: 2        # 224 -> 112
     channels: [32, 64, 128, 128]
     groups: 8
@@ -133,8 +133,17 @@ eval:
   qualitative_top_n: 10
   qualitative_worst_frac: 0.05
 
+# Pemeriksaan train/val/test (16 Nov 2026, arahan pembimbing), pendukung final model. Satu split stratified di
+# awal (seed split). Kandidat = konfigurasi terpilih kelima outer fold; setiap kandidat dilatih di train, dipilih
+# di val (selection), lalu kandidat terpilih tiap metode dievaluasi SATU kali di test.
+holdout_check:
+  test_size: 0.20          # dari seluruh pasien
+  val_size: 0.20           # dari sisa sesudah test, jadi 16% seluruh pasien
+  selection: loss          # loss = L_val (rata-rata WCE 15 pola) terendah; auc = AUC kondisi lengkap tertinggi
+
 cost:
-  outer: 0               # model refit outer fold 0 dan pasien ujinya
+  outer: full            # model yang diukur: final model (atau 0..4 untuk model refit outer fold)
+  image_outer: 0         # citra yang dipakai sebagai input pengukuran: pasien uji outer fold 0 (99 pasien)
   run: final
   warmup: 20
   iters: 100

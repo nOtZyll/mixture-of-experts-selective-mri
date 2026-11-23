@@ -40,15 +40,11 @@ def boot_auc(y, P, idx, chunk=500) -> np.ndarray:
     return np.concatenate(out)
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--backbone", required=True, choices=BACKBONES)
-    ap.add_argument("--n-boot", type=int, default=CFG["eval"]["n_bootstrap"])
-    args = ap.parse_args(argv)
-
+def noninferiority(df: pd.DataFrame, set_name: str, n_boot: int) -> pd.DataFrame:
+    """Selisih AUC metode yang diusulkan (tiga aturan) terhadap tiap pembanding, IK 95% bootstrap berpasangan.
+    df: prediksi gabungan berkolom method, rule, pid, pattern, prob1, y (hasil patterns.load_main)."""
     margin = CFG["eval"]["ni_margin"]
     pats = [pattern_str(p) for p in PATTERNS]
-    df = load_main(args.backbone)
     prop = df[df["method"] == "proposed"]
     pids = sorted(prop["pid"].unique())
     y = prop.drop_duplicates("pid").set_index("pid")["y"].loc[pids].to_numpy()
@@ -56,7 +52,7 @@ def main(argv=None):
 
     A = {r: prob_matrix(prop[prop["rule"] == r], pids, pats) for r in RULES}
     B = {m: prob_matrix(df[(df["method"] == m) & (df["rule"] == "none")], pids, pats) for m in COMPARED}
-    idx = bootstrap_idx(N, args.n_boot)
+    idx = bootstrap_idx(N, n_boot)
     full_i = pats.index(FULL)
     boot = {k: boot_auc(y, P, idx) for k, P in {**A, **B}.items()}                     # (B, pola)
     obs = {k: auc_rows(y[None], P) for k, P in {**A, **B}.items()}                     # (pola,)
@@ -71,10 +67,19 @@ def main(argv=None):
                     d_boot, d_obs = boot[r].mean(1) - boot[m].mean(1), obs[r].mean() - obs[m].mean()
                 lo, hi = np.nanpercentile(d_boot, [2.5, 97.5])
                 role = "utama" if (r == "top_p" and cond == "full") else ("pendukung" if r == "top_p" else "eksploratif")
-                rows.append({"set": SET, "rule": r, "comparator": m, "condition": cond,
+                rows.append({"set": set_name, "rule": r, "comparator": m, "condition": cond,
                              "delta_auc": float(d_obs), "ci_low": lo, "ci_high": hi, "margin": margin,
-                             "non_inferior": bool(lo > -margin), "role": role, "n_boot": args.n_boot, "n_patients": N})
-    out = pd.DataFrame(rows)
+                             "non_inferior": bool(lo > -margin), "role": role, "n_boot": n_boot, "n_patients": N})
+    return pd.DataFrame(rows)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--backbone", required=True, choices=BACKBONES)
+    ap.add_argument("--n-boot", type=int, default=CFG["eval"]["n_bootstrap"])
+    args = ap.parse_args(argv)
+
+    out = noninferiority(load_main(args.backbone), SET, args.n_boot)
     path = paths.results_dir(args.backbone, SET) / "bootstrap.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, index=False)

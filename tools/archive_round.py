@@ -5,12 +5,14 @@ DIPINDAHKAN (bukan dihapus) ke outputs/archive/{tag}/ dengan struktur folder yan
   Tahap 2 dan logit cross-fit, karena split nested CV mengganti semua run), splits/folds.json
 DISALIN: notebooks/*.ipynb beserta keluarannya -> outputs/archive/{tag}/notebooks/ (sebelum dibangun ulang);
   notebook yang sudah tidak dibangun (05b, LoRA) lalu dihapus dari notebooks/ karena salinannya ada di arsip
-TETAP di tempat: audit, preprocess, cache (citra, feature, input router)
+TETAP di tempat: audit, preprocess, eda, cache (citra, feature, input router), KECUALI dengan --with-cache:
+  cache/ dan outputs/preprocess/, outputs/eda/ ikut DIPINDAHKAN (perlu bila preprocessing berubah, mis. jumlah anchor)
 
 Riwayat: 14 Oktober 2026 (router v1, termasuk evaluasi test pertama), 3 November 2026 (router v2),
-5 November 2026 (router v3 + cross-fit, rancangan holdout; evaluasi test kedua).
+5 November 2026 (router v3 + cross-fit, rancangan holdout; evaluasi test kedua),
+19 November 2026 (24 anchor, nested CV + final model; --with-cache karena diganti 28 anchor).
 
-Jalankan:  python tools/archive_round.py --tag 2026-11-03_router_v3_holdout --dry-run
+Jalankan:  python tools/archive_round.py --tag 2026-11-19_anchor24 --with-cache --dry-run
            python tools/archive_round.py --tag 2026-11-03_router_v3_holdout
 """
 import argparse
@@ -22,10 +24,15 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
 
 
-def targets() -> list[Path]:
+CACHE_TARGETS = ("cache/img", "cache/feat", "cache/router_input.npz", "outputs/preprocess", "outputs/eda")
+
+
+def targets(with_cache: bool = False) -> list[Path]:
     t = [OUT / d for d in ("tuning", "selection", "operating_points", "predictions", "figures", "results",
                            "checkpoints")]
     t.append(ROOT / "splits" / "folds.json")
+    if with_cache:
+        t += [ROOT / c for c in CACHE_TARGETS]
     return [p for p in t if p.exists()]
 
 
@@ -36,6 +43,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--with-cache", action="store_true")
     args = ap.parse_args(argv)
 
     dest_root = OUT / "archive" / args.tag
@@ -55,7 +63,7 @@ def main(argv=None):
             if not args.dry_run:
                 src.unlink()
 
-    items = targets()
+    items = targets(args.with_cache)
     if not items:
         print("tidak ada yang perlu diarsipkan")
         return 0

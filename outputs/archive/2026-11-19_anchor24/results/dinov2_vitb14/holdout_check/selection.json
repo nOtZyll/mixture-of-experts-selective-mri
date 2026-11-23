@@ -1,0 +1,109 @@
+{
+  "created": "2026-11-16T13:09:47",
+  "backbone": "dinov2_vitb14",
+  "selection": "loss",
+  "n": {
+    "train": 316,
+    "val": 80,
+    "test": 99
+  },
+  "picked": {
+    "proposed": 2,
+    "post_expert_gating": 3,
+    "concat_fusion": 2,
+    "static_weight_gating": 2,
+    "single_modality": 3
+  },
+  "picked_settings": {
+    "proposed": {
+      "stage2_epochs": {
+        "T1": 17,
+        "T1c": 26,
+        "T2": 28,
+        "FLAIR": 16
+      },
+      "name": "proposed_entropy",
+      "hp": {
+        "lr_head": 0.00018044343113483957,
+        "lr_router": 0.002273617318965081,
+        "weight_decay": 7.263580092526692e-06,
+        "p_gate": 0.4470559188748648,
+        "beta": 0.0005028991999115985,
+        "lambda_use": 0.20365864577480947,
+        "tau_use": 0.11938586205639382
+      },
+      "epochs": 32,
+      "operating_points": {
+        "top_p": 0.05,
+        "top_k": 1,
+        "threshold": 0.5
+      }
+    },
+    "post_expert_gating": {
+      "stage2_epochs": {
+        "T1": 9,
+        "T1c": 10,
+        "T2": 18,
+        "FLAIR": 10
+      },
+      "name": "post_expert_gating",
+      "hp": {
+        "lr_head": 0.0011496994059576606,
+        "lr_router": 0.00013768487970057134,
+        "weight_decay": 0.0008306028759457757,
+        "p_gate": 0.08490922869153986,
+        "beta": 0.0,
+        "lambda_use": 0.0,
+        "tau_use": 0.25
+      },
+      "epochs": 5
+    },
+    "concat_fusion": {
+      "stage2_epochs": {
+        "T1": 17,
+        "T1c": 26,
+        "T2": 28,
+        "FLAIR": 16
+      },
+      "name": "concat_fusion",
+      "hp": {
+        "lr_head": 0.00018044343113483957,
+        "lr_router": 0.002273617318965081,
+        "weight_decay": 7.263580092526692e-06,
+        "p_gate": 0.0,
+        "beta": 0.0,
+        "lambda_use": 0.0,
+        "tau_use": 0.25
+      },
+      "epochs": 17
+    },
+    "static_weight_gating": {
+      "stage2_epochs": {
+        "T1": 17,
+        "T1c": 26,
+        "T2": 28,
+        "FLAIR": 16
+      },
+      "name": "static_weight_gating",
+      "hp": {
+        "lr_head": 0.00018044343113483957,
+        "lr_router": 0.002273617318965081,
+        "weight_decay": 7.263580092526692e-06,
+        "p_gate": 0.0,
+        "beta": 0.0,
+        "lambda_use": 0.0,
+        "tau_use": 0.25
+      },
+      "epochs": 36
+    },
+    "single_modality": {
+      "stage2_epochs": {
+        "T1": 9,
+        "T1c": 10,
+        "T2": 18,
+        "FLAIR": 10
+      }
+    }
+  },
+  "note": "kandidat = konfigurasi nested CV; dipilih di val; test dievaluasi sekali, pendukung"
+}

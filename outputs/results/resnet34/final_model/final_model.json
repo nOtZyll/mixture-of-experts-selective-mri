@@ -1,0 +1,81 @@
+{
+  "created": "2026-11-23T21:13:13",
+  "backbone": "resnet34",
+  "model": "final model (seluruh pasien)",
+  "n_patients": 495,
+  "checkpoints": {
+    "post_expert_gating": "outputs/checkpoints/resnet34/full/stage3/post_expert_gating/final.pt",
+    "proposed_entropy": "outputs/checkpoints/resnet34/full/stage3/proposed_entropy/final.pt",
+    "proposed_curriculum": "outputs/checkpoints/resnet34/full/stage3/proposed_curriculum/final.pt",
+    "concat_fusion": "outputs/checkpoints/resnet34/full/stage3/concat_fusion/final.pt",
+    "static_weight_gating": "outputs/checkpoints/resnet34/full/stage3/static_weight_gating/final.pt"
+  },
+  "stage2_checkpoint": "outputs/checkpoints/resnet34/full/stage2/final.pt",
+  "performance_estimate": "nested CV 495 pasien (outputs/results/{backbone}/test), bukan dari final model",
+  "selected": "proposed_curriculum",
+  "L_cv": {
+    "proposed_entropy": 0.5091761577924094,
+    "proposed_curriculum": 0.508525451183319
+  },
+  "stage2_epochs": {
+    "T1": 22,
+    "T1c": 26,
+    "T2": 34,
+    "FLAIR": 20
+  },
+  "hp": {
+    "post_expert_gating": {
+      "lr_head": 0.00128368112283785,
+      "lr_router": 0.00010486204654737956,
+      "weight_decay": 2.3848247431058538e-05,
+      "p_gate": 0.417643655725528,
+      "beta": 0.0
+    },
+    "proposed_entropy": {
+      "lr_head": 0.00043295936636949595,
+      "lr_router": 0.008351281976311775,
+      "weight_decay": 0.0008701924771654216,
+      "p_gate": 0.11390490863602842,
+      "beta": 0.001305185996821963,
+      "lambda_use": 8.927204749224039,
+      "tau_use": 0.8628672264677426
+    },
+    "proposed_curriculum": {
+      "lr_head": 0.0004158703434043529,
+      "lr_router": 0.0031853824216942057,
+      "weight_decay": 2.372706830475315e-05,
+      "p_gate": 0.20144726937553206,
+      "lambda_use": 3.103126036163532,
+      "tau_use": 0.7955853035236599,
+      "beta": 0.0
+    }
+  },
+  "epochs": {
+    "post_expert_gating": 7,
+    "proposed_entropy": 19,
+    "proposed_curriculum": 21,
+    "concat_fusion": 10,
+    "static_weight_gating": 19
+  },
+  "operating_points": {
+    "top_p": 0.55,
+    "top_k": 2,
+    "threshold": 0.44
+  },
+  "reference_auc_cv": 0.8340373431282523,
+  "router_adaptivity": {
+    "sd_within": 0.0005925514327827841,
+    "frac_switch": 0.00202020202020202,
+    "spearman_heldout": 0.0318695250946348,
+    "auc_top1_full": 0.8233088460361188,
+    "fixed_modality": "T1c",
+    "auc_fixed": 0.8338179777573717,
+    "diff_top1_fixed": -0.010509131721252896,
+    "diff_top1_fixed_ci": [
+      -0.02573847727675476,
+      0.0038359652346683297
+    ]
+  },
+  "specialization_passed": true,
+  "specialization_diag_mean": 0.8002691051933477
+}

@@ -24,7 +24,7 @@ from sklearn.model_selection import StratifiedKFold
 
 from src import paths
 from src.common import get_device, set_seed
-from src.config import ALL_RUNS, BACKBONES, CFG, M, MODALITIES, OUTER_FOLDS, SEED
+from src.config import ALL_RUNS, BACKBONES, CFG, M, MODALITIES, OUTER_FOLDS, SEED, parse_outer
 from src.data.datasets import FeatureBank
 from src.data.splits import get_run, load_splits
 from src.losses.wce import class_weights
@@ -120,7 +120,7 @@ def usefulness_logits(bank: FeatureBank, splits: dict, backbone: str, name: str,
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backbone", required=True, choices=BACKBONES)
-    ap.add_argument("--outer", nargs="+", type=int, default=list(OUTER_FOLDS))
+    ap.add_argument("--outer", nargs="+", type=parse_outer, default=list(OUTER_FOLDS), help="0..4 atau full")
     ap.add_argument("--runs", nargs="+", default=list(ALL_RUNS))
     ap.add_argument("--overwrite", action="store_true")
     args = ap.parse_args(argv)

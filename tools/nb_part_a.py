@@ -142,7 +142,7 @@ NB02 = [
         |---|---|---|
         | 1 | Orientasi RAS+ | sumbu ke-3 selalu aksial, sama untuk semua pasien |
         | 2 | Common brain mask + clip persentil 1–99 + Z-Score di dalam mask (Pers. 2.1–2.2) | skala intensitas MRI tidak baku; tiap modalitas & pasien dinormalkan sendiri |
-        | 3 | Pilih slice pusat `z_c` (luas otak terbesar) + **24 anchor** berjarak 3 slice | slice dipilih dari mask, bukan dari modalitas tertentu; 24 (bukan 16 seperti proposal awal) karena cek cakupan tumor di bawah |
+        | 3 | Pilih slice pusat `z_c` (luas otak terbesar) + **28 anchor** berjarak 3 slice | slice dipilih dari mask, bukan dari modalitas tertentu; 28 (proposal awal 16) karena cek cakupan tumor di bawah dan EDA notebook 01b |
         | 4 | Tiap anchor `k` → triplet 2.5D `(k−1, k, k+1)` sebagai 3 channel (Pers. 2.3) | backbone 2D menerima 3 channel; tetangga memberi konteks 3D |
         | 5 | Crop bounding box otak (+5%, bujur sangkar) → resize 224 × 224 | ukuran input backbone |
 
@@ -214,8 +214,8 @@ NB02 = [
         plt.tight_layout(); plt.show()
     '''),
     M(r'''
-        ### Langkah 3 — slice pusat dan 24 anchor
-        `z_c` = slice aksial dengan luas otak terbesar. Anchor: `z_c + 3j`, `j = −12 … 11`, dijepit agar tetangga
+        ### Langkah 3 — slice pusat dan 28 anchor
+        `z_c` = slice aksial dengan luas otak terbesar. Anchor: `z_c + 3j`, `j = −14 … 13`, dijepit agar tetangga
         `k ± 1` tetap di dalam otak.
     '''),
     C(r'''
@@ -292,8 +292,8 @@ NB02 = [
         plt.tight_layout(); plt.show()
     '''),
     M(r'''
-        ### Seluruh input expert: 4 modalitas × 24 anchor
-        Ditampilkan channel tengah tiap triplet. Inilah yang nanti masuk ke backbone (96 citra per pasien).
+        ### Seluruh input expert: 4 modalitas × 28 anchor
+        Ditampilkan channel tengah tiap triplet. Inilah yang nanti masuk ke backbone (112 citra per pasien).
     '''),
     C(r'''
         n_a = res["x"].shape[1]
@@ -313,16 +313,17 @@ NB02 = [
         cek ini, tidak pernah sebagai input.
 
         - Slice yang dilihat expert = triplet `(k−1, k, k+1)` dari tiap anchor. Dengan jarak 3, triplet-triplet ini
-          bersambung tanpa celah: 24 anchor mencakup 72 slice berurutan di sekitar `z_c` (16 anchor: 48 slice).
+          bersambung tanpa celah: 28 anchor mencakup 84 slice berurutan di sekitar `z_c` (16 anchor: 48 slice).
         - Tiga wilayah tumor: **lesi** (seluruh label, termasuk edema), **core** (nekrosis + enhancing, label 1 dan 4),
           **enhancing** (label 4).
 
-        **Temuan (13 Oktober 2026, technical.md §3.1).** Dengan konfigurasi proposal awal (16 anchor × jarak 3),
-        14 dari 495 pasien lesinya sama sekali tidak terlihat dan 30 dari 424 pasien core-nya tidak terlihat;
-        yang terlewat lebih banyak di kelas minoritas (derajat 2: 8,9%, derajat 4: 1,8%). Median rentang lesi
-        63 slice, lebih panjang dari jendela 48 slice, dan tumor cenderung berada di atas `z_c`. Dengan
-        **24 anchor × jarak 3**, yang terlewat turun menjadi 4 (lesi) dan 8 (core). Preprocessing kini memakai
-        24 × 3; konfigurasi proposal awal tetap dihitung di bawah sebagai pembanding.
+        **Temuan.** Dengan konfigurasi proposal awal (16 anchor × jarak 3), 14 dari 495 pasien lesinya sama sekali
+        tidak terlihat dan 30 dari 424 pasien core-nya tidak terlihat; yang terlewat lebih banyak di kelas
+        minoritas. Median rentang lesi 63 slice, lebih panjang dari jendela 48 slice, dan tumor cenderung berada
+        di atas `z_c`. Berdasarkan EDA notebook 01b (bagian C9), preprocessing memakai **28 anchor × jarak 3**:
+        pasien tanpa lesi terlihat tinggal 3 dan tanpa core terlihat tinggal 4, dan sepersepuluh pasien terburuk
+        masih melihat tiga perempat core-nya. Konfigurasi proposal awal dan beberapa alternatif tetap dihitung
+        di bawah sebagai pembanding.
 
         Cek ini membaca NIfTI langsung, jadi bisa dijalankan **sebelum** preprocessing penuh (sekitar 10–15 menit).
         Hasil disimpan; set `RERUN = True` untuk menghitung ulang.
@@ -341,12 +342,13 @@ NB02 = [
               sorted(set(tsc.loc[(tsc["tumor_voxels"] == 0) & (tsc["region"] == "lesi"), "pid"])) or "tidak ada")
     '''),
     M(r'''
-        ### Jawaban langsung: 24 × 3 (dipakai) dibandingkan 16 × 3 (proposal awal)
+        ### Jawaban langsung: 28 × 3 (dipakai) dibandingkan 16 × 3 (proposal awal)
     '''),
     C(r'''
         prop = ok[(ok["n_anchors"] == lc.PROPOSAL[0]) & (ok["step"] == lc.PROPOSAL[1])]
+        CMP = [(lc.CURRENT, cur), (lc.PROPOSAL, prop)]
         grade = manifest["grade"]
-        for cfg, df_ in [(lc.CURRENT, cur), (lc.PROPOSAL, prop)]:
+        for cfg, df_ in CMP:
             md(f"#### {lc.config_label(*cfg)}")
             for region in lc.REGIONS:
                 d = df_[df_["region"] == region]
@@ -359,8 +361,8 @@ NB02 = [
                          if miss else " Tidak ada pasien yang terlewat.")
                 md(text)
 
-        fig, axes = plt.subplots(2, 3, figsize=(18, 7.5), sharey="row")
-        for ri, (cfg, df_) in enumerate([(lc.CURRENT, cur), (lc.PROPOSAL, prop)]):
+        fig, axes = plt.subplots(len(CMP), 3, figsize=(18, 3.75 * len(CMP)), sharey="row")
+        for ri, (cfg, df_) in enumerate(CMP):
             for ax, region in zip(axes[ri], lc.REGIONS):
                 d = df_[df_["region"] == region]["n_triplets_with_tumor"]
                 cnt = d.value_counts().reindex(range(0, cfg[0] + 1), fill_value=0)
@@ -377,9 +379,9 @@ NB02 = [
     '''),
     M(r'''
         ### Posisi tumor terhadap rentang anchor, semua pasien
-        Setiap garis vertikal = satu pasien. Biru muda = rentang slice yang dilihat expert dengan 24 × 3;
+        Setiap garis vertikal = satu pasien. Biru muda = rentang slice yang dilihat expert dengan 28 × 3;
         garis biru tipis = rentang proposal awal 16 × 3; merah = rentang tumor core. Sumbu y relatif terhadap
-        slice pusat `z_c`. Tanda × = core sama sekali tidak terlihat dengan 24 × 3.
+        slice pusat `z_c`. Tanda × = core sama sekali tidak terlihat dengan 28 × 3.
     '''),
     C(r'''
         d = cur[cur["region"] == "core"].copy()
@@ -394,7 +396,7 @@ NB02 = [
 
         fig, ax = plt.subplots(figsize=(17, 5.5))
         pr = prop[prop["region"] == "core"].set_index("pid").loc[d["pid"]]
-        ax.vlines(x, d["a_lo"], d["a_hi"], color="#cde2fb", linewidth=2.2, label="dilihat expert, 24 × 3 (anchor ± 1)")
+        ax.vlines(x, d["a_lo"], d["a_hi"], color="#cde2fb", linewidth=2.2, label="dilihat expert, 28 × 3 (anchor ± 1)")
         ax.vlines(x - 0.3, pr["anchor_z_min"].to_numpy() - 1 - d["z_c"].to_numpy(),
                   pr["anchor_z_max"].to_numpy() + 1 - d["z_c"].to_numpy(), color=viz.PALETTE[0], linewidth=0.6,
                   label="proposal awal 16 × 3")
@@ -581,10 +583,10 @@ NB04 = [
     M(r'''
         # 04 · Tahap 1 — ekstraksi feature (frozen backbone)
         **technical.md §4.** Satu backbone **frozen** (tidak dilatih) dipakai bersama oleh keempat modalitas.
-        Tiap pasien: 4 modalitas × 24 anchor = 96 citra → 96 vektor feature (DINOv2: token CLS, 768 dimensi;
-        ResNet-34: 512 dimensi). Disimpan sekali di `cache/feat/{backbone}/{pid}.npy`, bentuk `(4, 24, d)`.
+        Tiap pasien: 4 modalitas × 28 anchor = 112 citra → 112 vektor feature (DINOv2: token CLS, 768 dimensi;
+        ResNet-34: 512 dimensi). Disimpan sekali di `cache/feat/{backbone}/{pid}.npy`, bentuk `(4, 28, d)`.
 
-        Feature pasien per modalitas = rata-rata 24 anchor. Cache ini **hanya** untuk training dan evaluasi
+        Feature pasien per modalitas = rata-rata 28 anchor. Cache ini **hanya** untuk training dan evaluasi
         performa; pengukuran biaya (notebook 11) selalu menjalankan backbone dari citra.
 
         Notebook ini untuk backbone **frozen** (`dinov2_vitb14` utama, `resnet34` sensitivity). Karena backbone
@@ -613,7 +615,7 @@ NB04 = [
     '''),
     M(r'''
         ## Seberapa berbeda feature antar-anchor dan antarmodalitas?
-        Kiri: kemiripan kosinus antara 24 anchor FLAIR satu pasien (slice berbeda → feature berbeda).
+        Kiri: kemiripan kosinus antara 28 anchor FLAIR satu pasien (slice berbeda → feature berbeda).
         Kanan: kemiripan kosinus rata-rata antarmodalitas atas seluruh pasien. Kalau semua modalitas
         menghasilkan feature yang identik, expert per modalitas tidak akan punya informasi berbeda.
     '''),

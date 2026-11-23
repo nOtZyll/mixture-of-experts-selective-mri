@@ -243,8 +243,8 @@ NB10 = [
     '''),
     M(r'''
         ## Apakah kesalahan berasal dari slice yang tidak melihat tumor?
-        technical.md §3.1: dengan 24 anchor × jarak 3, 4 pasien lesinya dan 8 pasien core-nya sama sekali tidak
-        terlihat. Di bawah: posisi pasien-pasien ini di antara seluruh prediksi, diurutkan dari probabilitas kelas
+        Notebook 02 dan 01b: dengan 28 anchor × jarak 3, 3 pasien lesinya dan 4 pasien core-nya sama sekali
+        tidak terlihat. Di bawah: posisi pasien-pasien ini di antara seluruh prediksi, diurutkan dari probabilitas kelas
         sebenarnya terendah. Penanda ini pasca-hoc dan tidak pernah dipakai model.
     '''),
     C(r'''
@@ -287,14 +287,15 @@ NB11 = [
         ```
         citra 2.5D di RAM (CPU)
           → pindahkan anchor router ke GPU → router → aturan keputusan      (selalu dihitung)
-          → untuk tiap expert TERPILIH saja: pindahkan 24 anchor slice → backbone → rata-rata → adapter
+          → untuk tiap expert TERPILIH saja: pindahkan 28 anchor slice → backbone → rata-rata → adapter
           → fusion → probabilitas kembali ke CPU → torch.cuda.synchronize()
         ```
 
-        Expert yang tidak terpilih melewati seluruh jalurnya, termasuk pemindahan data ke GPU. Model refit outer fold
-        `cost.outer` (default 0) dan pasien ujinya; arsitektur sama di semua outer fold sehingga biaya per pasien hanya
-        bergantung pada jumlah expert yang dijalankan. bf16 autocast untuk semua metode. Latency batch 1: 20 iterasi
-        warmup dibuang, 100 diukur, median dan IQR.
+        Expert yang tidak terpilih melewati seluruh jalurnya, termasuk pemindahan data ke GPU. Yang diukur adalah
+        **final model** (notebook 13, `cost.outer: full`) dengan nilai operasional final model. Citra input: 99 pasien
+        uji outer fold `cost.image_outer` (default 0). Arsitektur sama untuk semua pasien, jadi biaya per pasien hanya
+        bergantung pada jumlah expert yang dijalankan; pengukuran ini hanya untuk biaya, bukan performa. bf16 autocast
+        untuk semua metode. Latency batch 1: 20 iterasi warmup dibuang, 100 diukur, median dan IQR.
     '''),
     SETUP_MD, SETUP, params(),
     C(r'''

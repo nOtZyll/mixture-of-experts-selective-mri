@@ -2,9 +2,10 @@
 
 Anchor dihitung persis seperti preprocessing (select_slices dari common brain mask). Slice yang dilihat expert
 = gabungan triplet (k-1, k, k+1) dari setiap anchor; slice router = z_c.
-Konfigurasi yang dipakai dibaca dari configs/base.yaml (sekarang 24 anchor, jarak 3). Konfigurasi proposal
+Konfigurasi yang dipakai dibaca dari configs/base.yaml (sekarang 28 anchor, jarak 3). Konfigurasi proposal
 awal (16 anchor, jarak 3) dan beberapa alternatif tetap dihitung sebagai pembanding. Temuan cek ini menjadi
-dasar perubahan 16 -> 24 anchor (technical.md §3.1); kode cek ini sengaja dipertahankan.
+dasar perubahan jumlah anchor bersama EDA notebook 01b (technical.md §3.1, §22 butir 46).
+Kode cek ini sengaja dipertahankan.
 
 Wilayah tumor (label segmentasi BraTS): lesi = label > 0 (termasuk edema), core = label 1 + 4,
 enhancing = label 4.
@@ -32,7 +33,7 @@ REGIONS = {"lesi": lambda s: s > 0, "core": lambda s: (s == 1) | (s == 4), "enha
 
 
 def config_label(n, step) -> str:
-    tag = " (dipakai)" if (n, step) == CURRENT else (" (proposal awal)" if (n, step) == PROPOSAL else "")
+    tag = {CURRENT: " (dipakai)", PROPOSAL: " (proposal awal)"}.get((n, step), "")
     return f"{n} anchor × jarak {step}{tag}"
 
 

@@ -1,0 +1,11 @@
+{
+  "created": "2026-11-23T20:11:37",
+  "backbone": "resnet34",
+  "outer": 3,
+  "selected": "proposed_entropy",
+  "L_cv": {
+    "proposed_entropy": 0.4825786504972263,
+    "proposed_curriculum": 0.48265906825912513
+  },
+  "rule": "objective inner CV TPE (L_val gabungan, epoch terpilih); lebih rendah terpilih"
+}

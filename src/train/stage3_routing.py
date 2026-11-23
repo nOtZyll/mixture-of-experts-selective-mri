@@ -27,7 +27,7 @@ import torch
 
 from src import paths
 from src.common import PATTERNS, autocast, get_device, load_json, now, pattern_tensor, save_json, set_seed
-from src.config import ALL_RUNS, BACKBONES, CFG, CV_RUNS, FINAL_RUN, M, OUTER_FOLDS, SEED
+from src.config import ALL_RUNS, BACKBONES, CFG, CV_RUNS, FINAL_RUN, M, OUTER_FOLDS, SEED, parse_outer
 from src.data.datasets import FeatureBank
 from src.data.splits import get_run, load_splits
 from src.losses.curriculum import LinearPacing, difficulty_scores
@@ -252,7 +252,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backbone", required=True, choices=BACKBONES)
     ap.add_argument("--methods", nargs="+", default=["all"], help=f"all, select, atau {', '.join(STAGE3_METHODS)}")
-    ap.add_argument("--outer", nargs="+", type=int, default=list(OUTER_FOLDS))
+    ap.add_argument("--outer", nargs="+", type=parse_outer, default=list(OUTER_FOLDS), help="0..4 atau full")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--verbose", action="store_true", help="cetak loss tiap epoch")
     ap.add_argument("--ignore-gate", action="store_true", help="lewati gerbang matriks spesialisasi")

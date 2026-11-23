@@ -27,7 +27,7 @@ def load_feature_cache(backbone: str, pids) -> np.ndarray:
 class FeatureBank:
     """Seluruh pasien di memori (GPU bila tersedia).
 
-    h()     (N, 4, d)          rata-rata K = 24 feature anchor per modalitas (§4); backbone frozen, sama untuk
+    h()     (N, 4, d)          rata-rata K = 28 feature anchor per modalitas (§4); backbone frozen, sama untuk
                                semua run dan outer fold
     center  (N, 4, R, h, w)    input router multi-anchor (§6.3), float16
     y       (N,)

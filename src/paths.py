@@ -1,22 +1,32 @@
 """Seluruh path berkas input dan output (technical.md §19).
 
-Artefak model dan pemilihan disimpan per outer fold: .../outer{o}/... Prediksi disimpan per set:
-  inner  prediksi out-of-fold inner CV (run cv0..cv4 tiap outer fold), dasar seluruh pemilihan
-  test   prediksi model refit tiap outer fold pada pasien ujinya; gabungan kelima outer fold = seluruh pasien
+Artefak model dan pemilihan disimpan per outer fold: .../outer{o}/... ; final model memakai .../full/...
+Prediksi disimpan per set:
+  inner         prediksi out-of-fold inner CV (run cv0..cv4 tiap outer fold), dasar seluruh pemilihan
+  test          prediksi model refit tiap outer fold pada pasien ujinya; gabungan kelima outer fold = seluruh pasien
+  final_inner   prediksi out-of-fold 5-fold CV seluruh data (run cv0..cv4 final model), dasar pemilihan final model
+  holdout_val   pemeriksaan train/val/test: seluruh kandidat pada validation set
+  holdout_test  pemeriksaan train/val/test: kandidat terpilih tiap metode pada test set
 """
 from pathlib import Path
 
-from src.config import CFG, ROOT
+from src.config import CFG, FULL, ROOT
 
-PRED_SETS = ("inner", "test")
+PRED_SETS = ("inner", "test", "final_inner", "holdout_val", "holdout_test")
+HOLDOUT = "holdout"
 
 
 def _p(key: str) -> Path:
     return ROOT / CFG["paths"][key]
 
 
-def outer_name(outer: int) -> str:
-    return f"outer{int(outer)}"
+def outer_name(outer) -> str:
+    return FULL if outer == FULL else f"outer{int(outer)}"
+
+
+def inner_set(outer) -> str:
+    """Set prediksi out-of-fold yang menjadi dasar pemilihan outer fold ini."""
+    return "final_inner" if outer == FULL else "inner"
 
 
 def data_dir() -> Path:
@@ -116,12 +126,22 @@ def specialization_json(backbone: str, outer: int) -> Path:
     return outputs() / "results" / backbone / "stage2" / f"{outer_name(outer)}_specialization.json"
 
 
+def final_model_json(backbone: str) -> Path:
+    """Ringkasan final model: konfigurasi, hyperparameter, epoch, nilai operasional, dan kestabilannya."""
+    return outputs() / "results" / backbone / "final_model" / "final_model.json"
+
+
+def holdout_ckpt_dir(backbone: str, candidate: int) -> Path:
+    """Pemeriksaan train/val/test: model kandidat dari konfigurasi outer fold `candidate`."""
+    return outputs() / "checkpoints" / backbone / HOLDOUT / f"candidate{int(candidate)}"
+
+
 def predictions_root() -> Path:
     return outputs() / "predictions"
 
 
 def predictions_dir(backbone: str, split_set: str) -> Path:
-    """split_set: 'inner' (out-of-fold inner CV) atau 'test' (outer fold, gabungan)."""
+    """split_set: salah satu PRED_SETS (lihat docstring modul)."""
     assert split_set in PRED_SETS, split_set
     return predictions_root() / backbone / split_set
 
@@ -141,4 +161,5 @@ def figures_dir(backbone: str) -> Path:
 
 def rel(path: Path) -> str:
     """Path relatif terhadap root proyek, gaya POSIX, untuk disimpan di manifest."""
-    return Path(path).resolve().relative_to(ROOT).as_posix()
+    p = Path(path).resolve()
+    return p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else p.as_posix()

@@ -36,14 +36,14 @@ def label(method: str, rule: str) -> str:
     return method if rule == "none" else f"{method}_{rule}"
 
 
-def load_main(backbone: str) -> pd.DataFrame:
-    df = pd.concat([load_predictions(backbone, SET, m) for m in MAIN_METHODS], ignore_index=True)
+def load_main(backbone: str, split_set: str = SET, methods=MAIN_METHODS) -> pd.DataFrame:
+    df = pd.concat([load_predictions(backbone, split_set, m) for m in methods], ignore_index=True)
     df["label"] = [label(m, r) for m, r in zip(df["method"], df["rule"])]
     return df
 
 
-def performance_tables(backbone: str):
-    df = load_main(backbone)
+def performance_tables(backbone: str, split_set: str = SET, methods=MAIN_METHODS):
+    df = load_main(backbone, split_set, methods)
     by_pattern = group_metrics(df, ["label", "method", "rule", "pattern"])
     full = by_pattern[by_pattern["pattern"] == FULL].drop(columns="pattern")
     mean15 = mean_over_patterns(df, ["label", "method", "rule"])

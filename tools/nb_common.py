@@ -18,7 +18,7 @@ SETUP = C(r'''
 
     import os, sys
     from pathlib import Path
-    ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
+    ROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "configs" / "base.yaml").exists())
     os.chdir(ROOT)
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))

@@ -1,6 +1,6 @@
 """§4 Tahap 1: ekstraksi feature dengan frozen backbone, sekali saja.
 
-Output: cache/feat/{backbone}/{pid}.npy  (4, 24, d) float16
+Output: cache/feat/{backbone}/{pid}.npy  (4, 28, d) float16
 Jalankan:  python -m src.data.extract_features --backbone dinov2_vitb14
            python -m src.data.extract_features --backbone resnet34
 """
@@ -21,7 +21,7 @@ from src.models.backbone import assert_frozen, load_backbone
 
 @torch.no_grad()
 def extract_patient(backbone, x: np.ndarray, device, batch: int = 64) -> np.ndarray:
-    """x: (4, K, 3, 224, 224) -> (4, K, d); K = jumlah anchor (24)."""
+    """x: (4, K, 3, 224, 224) -> (4, K, d); K = jumlah anchor (28)."""
     n_mod, n_anc = x.shape[:2]
     flat = torch.from_numpy(x.reshape(n_mod * n_anc, *x.shape[2:]))
     out = []

@@ -7,6 +7,7 @@ selama runner berjalan.
 
 Berhenti pada notebook pertama yang gagal (notebook itu tetap disimpan beserta keluaran sampai sel yang gagal).
 Jalankan:  python tools/run_notebooks.py 03 05 06 07 08 09 10 11 12
+           python tools/run_notebooks.py sensitivity_resnet34/04 sensitivity_resnet34/05   (subfolder notebooks/)
 """
 import asyncio
 import copy

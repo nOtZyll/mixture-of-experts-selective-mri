@@ -19,7 +19,7 @@ import optuna
 
 from src import paths
 from src.common import get_device, now, save_json
-from src.config import BACKBONES, CFG, OUTER_FOLDS
+from src.config import BACKBONES, CFG, OUTER_FOLDS, outer_offset, parse_outer
 from src.data.datasets import FeatureBank
 from src.data.splits import load_splits
 from src.models.methods import PROPOSED_CONFIGS
@@ -95,7 +95,7 @@ def run_search(bank, splits, backbone: str, outer: int, config: str, n_trials: i
     db.parent.mkdir(parents=True, exist_ok=True)
     study = optuna.create_study(
         study_name=config, storage=f"sqlite:///{db.as_posix()}", load_if_exists=True, direction="minimize",
-        sampler=optuna.samplers.TPESampler(seed=CFG["seeds"]["optuna"] + outer),
+        sampler=optuna.samplers.TPESampler(seed=CFG["seeds"]["optuna"] + outer_offset(outer)),
         pruner=optuna.pruners.MedianPruner(n_startup_trials=TCFG["pruner_startup_trials"],
                                            n_warmup_steps=TCFG["pruner_warmup_steps"]),
     )
@@ -138,7 +138,7 @@ def _print_trial(study, trial):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backbone", required=True, choices=BACKBONES)
-    ap.add_argument("--outer", nargs="+", type=int, default=list(OUTER_FOLDS))
+    ap.add_argument("--outer", nargs="+", type=parse_outer, default=list(OUTER_FOLDS), help="0..4 atau full")
     ap.add_argument("--configs", nargs="+", default=TCFG["configs"], choices=TCFG["configs"])
     ap.add_argument("--n-trials", type=int, default=TCFG["n_trials"])
     ap.add_argument("--ignore-gate", action="store_true")

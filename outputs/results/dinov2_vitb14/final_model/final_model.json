@@ -1,0 +1,81 @@
+{
+  "created": "2026-11-19T20:50:52",
+  "backbone": "dinov2_vitb14",
+  "model": "final model (seluruh pasien)",
+  "n_patients": 495,
+  "checkpoints": {
+    "post_expert_gating": "outputs/checkpoints/dinov2_vitb14/full/stage3/post_expert_gating/final.pt",
+    "proposed_entropy": "outputs/checkpoints/dinov2_vitb14/full/stage3/proposed_entropy/final.pt",
+    "proposed_curriculum": "outputs/checkpoints/dinov2_vitb14/full/stage3/proposed_curriculum/final.pt",
+    "concat_fusion": "outputs/checkpoints/dinov2_vitb14/full/stage3/concat_fusion/final.pt",
+    "static_weight_gating": "outputs/checkpoints/dinov2_vitb14/full/stage3/static_weight_gating/final.pt"
+  },
+  "stage2_checkpoint": "outputs/checkpoints/dinov2_vitb14/full/stage2/final.pt",
+  "performance_estimate": "nested CV 495 pasien (outputs/results/{backbone}/test), bukan dari final model",
+  "selected": "proposed_entropy",
+  "L_cv": {
+    "proposed_entropy": 0.45274946602185573,
+    "proposed_curriculum": 0.4578880343437195
+  },
+  "stage2_epochs": {
+    "T1": 20,
+    "T1c": 22,
+    "T2": 6,
+    "FLAIR": 20
+  },
+  "hp": {
+    "post_expert_gating": {
+      "lr_head": 0.00046881756509749154,
+      "lr_router": 0.00010105809992685208,
+      "weight_decay": 6.952040876754517e-06,
+      "p_gate": 0.12396376277634923,
+      "beta": 0.0
+    },
+    "proposed_entropy": {
+      "lr_head": 0.00022784924839017499,
+      "lr_router": 0.009828953748247157,
+      "weight_decay": 0.007337676089731012,
+      "p_gate": 0.489641565858952,
+      "beta": 0.002304669313603083,
+      "lambda_use": 0.10192257276712446,
+      "tau_use": 0.21097808282426417
+    },
+    "proposed_curriculum": {
+      "lr_head": 0.00020962225048607401,
+      "lr_router": 0.0002254835790520307,
+      "weight_decay": 0.0032635832368011182,
+      "p_gate": 0.3372242981958481,
+      "lambda_use": 4.1363298146252925,
+      "tau_use": 0.06861619807701454,
+      "beta": 0.0
+    }
+  },
+  "epochs": {
+    "post_expert_gating": 11,
+    "proposed_entropy": 22,
+    "proposed_curriculum": 35,
+    "concat_fusion": 13,
+    "static_weight_gating": 24
+  },
+  "operating_points": {
+    "top_p": 0.05,
+    "top_k": 1,
+    "threshold": 0.5
+  },
+  "reference_auc_cv": 0.8713651668197123,
+  "router_adaptivity": {
+    "sd_within": 0.0009838987607508898,
+    "frac_switch": 0.0,
+    "spearman_heldout": 0.028185822653215824,
+    "auc_top1_full": 0.8910825425976941,
+    "fixed_modality": "T1c",
+    "auc_fixed": 0.9016937047240078,
+    "diff_top1_fixed": -0.010611162126313634,
+    "diff_top1_fixed_ci": [
+      -0.02618626818510731,
+      0.004696078009064728
+    ]
+  },
+  "specialization_passed": true,
+  "specialization_diag_mean": 0.8338945005611672
+}

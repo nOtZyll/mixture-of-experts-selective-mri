@@ -1,7 +1,7 @@
 """§14 Latency wall-clock, throughput, overhead router.
 
 Batas: citra 2.5D sudah di RAM (CPU) -> ... -> probabilitas kembali ke CPU, torch.cuda.synchronize().
-Model refit outer fold cost.outer; pasien uji outer fold itu; bf16 autocast untuk seluruh metode.
+Model cost.outer (default final model); citra pasien uji outer fold cost.image_outer; bf16 autocast untuk seluruh metode.
 
   latency batch 1   satu pasien per iterasi; 20 iterasi warmup dibuang, 100 diukur; median dan IQR
   latency batched   batch 16 pasien, iterasi sama
@@ -81,7 +81,7 @@ def main(argv=None):
     pids, x, center = load_test_images()
     N = len(pids)
     pats = [FULL_PATTERN] if args.patterns == "full" else [FULL_PATTERN] + [p for p in PATTERNS if p != FULL_PATTERN]
-    print(f"{N} pasien uji outer fold {CCFG['outer']}, {len(pats)} pola, perangkat {torch.cuda.get_device_name() if device.type == 'cuda' else 'cpu'}")
+    print(f"model {CCFG['outer']}, citra {N} pasien uji outer fold {CCFG['image_outer']}, {len(pats)} pola, perangkat {torch.cuda.get_device_name() if device.type == 'cuda' else 'cpu'}")
 
     rows = []
     for cfg in cost_configs(args.backbone):

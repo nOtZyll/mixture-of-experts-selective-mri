@@ -1,11 +1,6 @@
 pid,y,grade,idh,lesion_not_seen,core_not_seen,frac_seen_lesi,frac_seen_core,p_true,rank_worst,in_worst
-UCSF-PDGM-0521,1,4,wildtype,False,True,0.2716106178405483,0.0,0.0894539,6,True
-UCSF-PDGM-0415,1,4,mutant,True,True,0.0,0.0,0.10330233,8,True
-UCSF-PDGM-0341,1,4,wildtype,False,True,0.0089357591370149,0.0,0.104677,9,True
-UCSF-PDGM-0066,1,4,wildtype,True,True,0.0,0.0,0.14674975,19,True
-UCSF-PDGM-0260,0,2,mutant,False,True,0.2621722846441947,0.0,0.16612494,26,False
-UCSF-PDGM-0335,1,4,wildtype,False,True,0.0559365950312452,0.0,0.43702766,81,False
-UCSF-PDGM-0243,0,3,mutant,False,True,0.0822044139159193,0.0,0.52434,100,False
-UCSF-PDGM-0441,0,3,mutant,False,True,0.5758724908759124,0.0,0.91508913,294,False
-UCSF-PDGM-0255,0,2,mutant,True,False,0.0,,0.9611428,345,False
-UCSF-PDGM-0247,0,2,mutant,True,False,0.0,,0.97892696,383,False
+UCSF-PDGM-0415,1,4,mutant,True,True,0.0,0.0,0.100445405,8,True
+UCSF-PDGM-0521,1,4,wildtype,False,True,0.5193448957997884,0.0,0.12280938,12,True
+UCSF-PDGM-0066,1,4,wildtype,True,True,0.0,0.0,0.17118242,19,True
+UCSF-PDGM-0441,0,3,mutant,False,True,0.7322365419708029,0.0,0.86274153,252,False
+UCSF-PDGM-0255,0,2,mutant,True,False,0.0,,0.8814173,270,False

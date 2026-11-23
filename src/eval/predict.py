@@ -5,6 +5,8 @@
   --set test   model refit (run final) tiap outer fold pada pasien ujinya; gabungan = seluruh pasien, masing-masing
                tepat sekali (hasil utama). Membutuhkan konfigurasi terpilih dan nilai operasional SETIAP outer fold
                yang SUDAH ada, sehingga tidak ada pemilihan yang dapat dipengaruhi pasien uji.
+  --set final_inner  prediksi out-of-fold 5-fold CV seluruh data (run cv0..cv4 final model, kunci 'full'); dasar
+               pemilihan nilai operasional final model. Final model sendiri tidak punya pasien uji.
 
 Output: outputs/predictions/{backbone}/{set}/{method}.parquet, satu baris per pasien per pola:
   outer, pid, run, pattern, y, prob1, w_T1..w_FLAIR, S_T1..S_FLAIR, rule, value
@@ -19,6 +21,7 @@ Metode:
 
 Jalankan:  python -m src.eval.predict --backbone dinov2_vitb14 --set inner
            python -m src.eval.predict --backbone dinov2_vitb14 --set test
+           python -m src.eval.predict --backbone dinov2_vitb14 --set final_inner
 """
 import argparse
 import sys
@@ -30,7 +33,7 @@ import torch
 
 from src import paths
 from src.common import PATTERNS, get_device, load_json, pattern_str, pattern_tensor
-from src.config import BACKBONES, CFG, CV_RUNS, FINAL_RUN, MAIN_BACKBONE, MODALITIES, OUTER_FOLDS, T1C
+from src.config import BACKBONES, CFG, CV_RUNS, FINAL_RUN, FULL, MAIN_BACKBONE, MODALITIES, OUTER_FOLDS, T1C
 from src.data.datasets import FeatureBank
 from src.data.splits import get_run, load_splits
 from src.eval.operating_point import assert_rule_equivalence, pattern_state, rule_output
@@ -55,12 +58,17 @@ def require_test_allowed(backbone: str) -> None:
         raise SystemExit(f"{backbone} bukan backbone utama atau sensitivity ({sorted(allowed)}).")
 
 
+def outer_value(outer):
+    """Isi kolom 'outer': bilangan untuk outer fold, 'full' untuk final model."""
+    return outer if outer == FULL else int(outer)
+
+
 def frame(outer, pids, run, pat, y, out, rule="none", value=np.nan) -> pd.DataFrame:
     n = len(pids)
     prob1 = out["prob"][:, 1].float().cpu().numpy()
     w = out["w"].float().cpu().numpy() if out["w"] is not None else np.full((n, len(MODALITIES)), np.nan)
     S = out["S"].cpu().numpy().astype(bool)
-    cols = {"outer": int(outer), "pid": list(pids), "run": run, "pattern": pattern_str(pat), "y": y, "prob1": prob1}
+    cols = {"outer": outer_value(outer), "pid": list(pids), "run": run, "pattern": pattern_str(pat), "y": y, "prob1": prob1}
     cols.update({f"w_{m}": w[:, i] for i, m in enumerate(MODALITIES)})
     cols.update({f"S_{m}": S[:, i] for i, m in enumerate(MODALITIES)})
     cols.update({"rule": rule, "value": float(value)})
@@ -77,7 +85,7 @@ def predict_run(bank, splits, backbone, outer, run, frames, chosen=None):
     F = lambda pat, out, rule="none", value=np.nan: frame(outer, pids, run, pat, y, out, rule, value)  # noqa: E731
 
     experts = load_experts(backbone, outer, run, bank.device)
-    ex = {"outer": int(outer), "pid": list(pids), "run": run, "y": y}
+    ex = {"outer": outer_value(outer), "pid": list(pids), "run": run, "y": y}
     for i, m in enumerate(MODALITIES):
         ex[f"prob1_{m}"] = torch.softmax(experts[i](h[:, i])[1].float(), -1)[:, 1].cpu().numpy()
     frames["experts"].append(pd.DataFrame(ex))
@@ -121,9 +129,14 @@ def main(argv=None):
         require_test_allowed(args.backbone)
         chosen = {o: require_operating_points(args.backbone, o)["chosen"] for o in OUTER_FOLDS}
         jobs = [(o, FINAL_RUN) for o in OUTER_FOLDS]
-    else:
+    elif args.split_set == "final_inner":
+        chosen = {FULL: None}
+        jobs = [(FULL, run) for run in CV_RUNS]
+    elif args.split_set == "inner":
         chosen = {o: None for o in OUTER_FOLDS}
         jobs = [(o, run) for o in OUTER_FOLDS for run in CV_RUNS]
+    else:
+        raise SystemExit(f"set {args.split_set} dibuat oleh src.eval.holdout_check, bukan modul ini")
 
     bank = FeatureBank(args.backbone, get_device())
     splits = load_splits()

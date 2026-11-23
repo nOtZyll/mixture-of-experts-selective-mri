@@ -1,7 +1,7 @@
 """§14 FLOPs per pasien dengan torch.utils.flop_counter.FlopCounterMode, pelengkap wall-clock time.
 
 Dihitung pada jalur end-to-end yang sama (backbone benar-benar dijalankan untuk expert terpilih),
-batch 1, rata-rata atas pasien uji outer fold cost.outer (model refit outer fold itu).
+batch 1, rata-rata atas pasien uji outer fold cost.image_outer (model cost.outer, default final model).
 
 Output: outputs/results/{backbone}/cost_flops.csv
 Jalankan:  python -m src.cost.flops --backbone dinov2_vitb14 [--patterns full|all]
@@ -40,7 +40,7 @@ def main(argv=None):
     N = len(pids)
     pats = [FULL_PATTERN] if args.patterns == "full" else [FULL_PATTERN] + [p for p in PATTERNS if p != FULL_PATTERN]
 
-    # FLOPs backbone untuk satu modalitas (K = 24 anchor) -- sama untuk setiap expert
+    # FLOPs backbone untuk satu modalitas (K = 28 anchor) -- sama untuk setiap expert
     one_mod = count_flops(lambda t: backbones[0](t.to(device).float()), x[0, 0])
 
     rows = []

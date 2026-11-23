@@ -226,7 +226,7 @@ NB07 = [
         Konfigurasi anti-collapse (`proposed_entropy` atau `proposed_curriculum`) dipilih per outer fold dari
         objective inner CV. **Aturan keputusan tidak pernah dipakai saat training.**
 
-        Router: 6 anchor tersebar di jendela 24 anchor (112 × 112, pooling rata-rata + maksimum), `lr_router` ≥ 1e-4,
+        Router: 6 anchor tersebar di jendela 28 anchor (112 × 112, pooling rata-rata + maksimum), `lr_router` ≥ 1e-4,
         dan loss kegunaan expert `λ · H(q, w)` dengan target cross-fit (notebook 06).
     '''),
     SETUP_MD, SETUP, params(),

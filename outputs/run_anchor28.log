@@ -1,0 +1,47 @@
+S:\skripsi-fazil\tools\run_notebooks.py:23: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+  asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())   # zmq butuh selector loop
+S:\skripsi-fazil\tools\run_notebooks.py:23: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+  asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())   # zmq butuh selector loop
+[16:17:39] mulai 02_preprocessing.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[16:22:37] selesai 02_preprocessing.ipynb (5.0 menit)
+[16:22:37] mulai 03_splits.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[16:22:41] selesai 03_splits.ipynb (0.1 menit)
+[16:22:41] mulai 01b_eda.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[16:25:23] selesai 01b_eda.ipynb (2.7 menit)
+[16:25:23] mulai 04_features.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[16:26:25] selesai 04_features.ipynb (1.0 menit)
+[16:26:25] mulai 05_stage2_experts.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[16:28:08] selesai 05_stage2_experts.ipynb (1.7 menit)
+[16:28:08] mulai 06_tuning.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[19:55:28] selesai 06_tuning.ipynb (207.3 menit)
+[19:55:28] mulai 07_stage3_routing.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[20:02:21] selesai 07_stage3_routing.ipynb (6.9 menit)
+[20:02:21] mulai 08_decision_rules.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[20:03:58] selesai 08_decision_rules.ipynb (1.6 menit)
+[20:03:58] mulai 09_evaluation.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[20:05:09] selesai 09_evaluation.ipynb (1.2 menit)
+[20:05:09] mulai 10_router_diagnostics.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[20:05:27] selesai 10_router_diagnostics.ipynb (0.3 menit)
+[20:05:27] mulai 12_backbones_sensitivity.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[20:05:31] selesai 12_backbones_sensitivity.ipynb (0.1 menit)
+[20:05:31] mulai 13_final_model.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[20:50:54] selesai 13_final_model.ipynb (45.4 menit)
+[20:50:54] mulai 14_holdout_check.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[20:51:40] selesai 14_holdout_check.ipynb (0.8 menit)
+[20:51:40] mulai 11_cost.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[21:04:23] selesai 11_cost.ipynb (12.7 menit)
+exit 0
