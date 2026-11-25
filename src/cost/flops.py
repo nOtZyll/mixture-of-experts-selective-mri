@@ -3,8 +3,11 @@
 Dihitung pada jalur end-to-end yang sama (backbone benar-benar dijalankan untuk expert terpilih),
 batch 1, rata-rata atas pasien uji outer fold cost.image_outer (model cost.outer, default final model).
 
-Output: outputs/results/{backbone}/cost_flops.csv
-Jalankan:  python -m src.cost.flops --backbone dinov2_vitb14 [--patterns full|all]
+Dengan --outer 0..4 dihitung model outer fold itu pada pasien ujinya sendiri (biaya nested CV).
+
+Output: outputs/results/{backbone}/cost_flops.csv (final model)
+        outputs/results/{backbone}/cost_outer/cost_flops_outer{o}.csv (--outer o)
+Jalankan:  python -m src.cost.flops --backbone dinov2_vitb14 [--patterns full|all] [--outer o]
 """
 import argparse
 import sys
@@ -17,7 +20,7 @@ from torch.utils.flop_counter import FlopCounterMode
 from src import paths
 from src.common import FULL_PATTERN, PATTERNS, get_device, pattern_str, pattern_tensor
 from src.config import BACKBONES, T1C
-from src.cost.common import cost_configs, load_cost_backbones, load_cost_method, load_test_images
+from src.cost.common import cost_configs, cost_csv, load_cost_backbones, load_cost_method, load_test_images, resolve
 from src.inference.end_to_end import EndToEnd
 from src.models.methods import Proposed
 
@@ -32,11 +35,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backbone", required=True, choices=BACKBONES)
     ap.add_argument("--patterns", choices=["full", "all"], default="all")
+    ap.add_argument("--outer", default=None, help="model yang diukur: full atau 0..4 (default cost.outer)")
+    ap.add_argument("--image-outer", type=int, default=None,
+                    help="pasien uji outer fold sebagai input (default: = --outer bila 0..4, selain itu cost.image_outer)")
     args = ap.parse_args(argv)
 
     device = get_device()
     backbones = load_cost_backbones(args.backbone, device)
-    pids, x, center = load_test_images()
+    outer, image_outer = resolve(args.outer, args.image_outer)
+    pids, x, center = load_test_images(image_outer)
     N = len(pids)
     pats = [FULL_PATTERN] if args.patterns == "full" else [FULL_PATTERN] + [p for p in PATTERNS if p != FULL_PATTERN]
 
@@ -44,8 +51,8 @@ def main(argv=None):
     one_mod = count_flops(lambda t: backbones[0](t.to(device).float()), x[0, 0])
 
     rows = []
-    for cfg in cost_configs(args.backbone):
-        method = load_cost_method(args.backbone, cfg["method"], device)
+    for cfg in cost_configs(args.backbone, outer):
+        method = load_cost_method(args.backbone, cfg["method"], device, outer)
         pipe = EndToEnd(backbones, method, cfg["rule"], cfg["value"], device)
         for pat in pats:
             if cfg["label"] == "single_modality" and not pat[T1C]:
@@ -69,7 +76,9 @@ def main(argv=None):
                   f"{rows[-1]['gflops_per_patient_mean']:.1f} GFLOPs/pasien")
 
     out = pd.DataFrame(rows)
-    path = paths.results_dir(args.backbone) / "cost_flops.csv"
+    out.insert(0, "outer", str(outer))
+    out.insert(1, "image_outer", image_outer)
+    path = cost_csv(args.backbone, "flops", outer)
     path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, index=False)
     print(f"tersimpan: {path}")

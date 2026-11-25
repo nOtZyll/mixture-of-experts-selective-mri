@@ -11,8 +11,11 @@ Model cost.outer (default final model); citra pasien uji outer fold cost.image_o
 Dengan --patterns all, latency batch 1, throughput batch 1, dan overhead router diukur di ke-15 pola; latency dan
 throughput batch 16 hanya di kondisi lengkap kecuali --batched all (batch 16 paling lama diukur).
 
-Output: outputs/results/{backbone}/cost_latency.csv
-Jalankan:  python -m src.cost.latency --backbone dinov2_vitb14 [--patterns full|all] [--batched full|all]
+Dengan --outer 0..4 diukur model outer fold itu pada pasien ujinya sendiri (biaya nested CV, src/cost/common.py).
+
+Output: outputs/results/{backbone}/cost_latency.csv (final model)
+        outputs/results/{backbone}/cost_outer/cost_latency_outer{o}.csv (--outer o)
+Jalankan:  python -m src.cost.latency --backbone dinov2_vitb14 [--patterns full|all] [--batched full|all] [--outer o]
 """
 import argparse
 import sys
@@ -25,7 +28,8 @@ import torch
 from src import paths
 from src.common import FULL_PATTERN, PATTERNS, get_device, pattern_str, pattern_tensor
 from src.config import BACKBONES, T1C
-from src.cost.common import CCFG, cost_configs, load_cost_backbones, load_cost_method, load_test_images
+from src.cost.common import (CCFG, cost_configs, cost_csv, load_cost_backbones, load_cost_method,
+                              load_test_images, resolve)
 from src.inference.end_to_end import EndToEnd
 from src.models.methods import Proposed
 
@@ -73,6 +77,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backbone", required=True, choices=BACKBONES)
     ap.add_argument("--patterns", choices=["full", "all"], default="all")
+    ap.add_argument("--outer", default=None, help="model yang diukur: full atau 0..4 (default cost.outer)")
+    ap.add_argument("--image-outer", type=int, default=None,
+                    help="pasien uji outer fold sebagai input (default: = --outer bila 0..4, selain itu cost.image_outer)")
     ap.add_argument("--batched", choices=["full", "all"], default="full",
                     help="pola yang diukur dengan batch 16 (default hanya kondisi lengkap)")
     ap.add_argument("--warmup", type=int, default=CCFG["warmup"])
@@ -83,14 +90,15 @@ def main(argv=None):
     device = get_device()
     torch.backends.cudnn.benchmark = False
     backbones = load_cost_backbones(args.backbone, device)
-    pids, x, center = load_test_images()
+    outer, image_outer = resolve(args.outer, args.image_outer)
+    pids, x, center = load_test_images(image_outer)
     N = len(pids)
     pats = [FULL_PATTERN] if args.patterns == "full" else [FULL_PATTERN] + [p for p in PATTERNS if p != FULL_PATTERN]
-    print(f"model {CCFG['outer']}, citra {N} pasien uji outer fold {CCFG['image_outer']}, {len(pats)} pola, perangkat {torch.cuda.get_device_name() if device.type == 'cuda' else 'cpu'}")
+    print(f"model {outer}, citra {N} pasien uji outer fold {image_outer}, {len(pats)} pola, perangkat {torch.cuda.get_device_name() if device.type == 'cuda' else 'cpu'}")
 
     rows = []
-    for cfg in cost_configs(args.backbone):
-        method = load_cost_method(args.backbone, cfg["method"], device)
+    for cfg in cost_configs(args.backbone, outer):
+        method = load_cost_method(args.backbone, cfg["method"], device, outer)
         pipe = EndToEnd(backbones, method, cfg["rule"], cfg["value"], device)
         for pat in pats:
             if cfg["label"] == "single_modality" and not pat[T1C]:
@@ -98,7 +106,7 @@ def main(argv=None):
             c_all = pattern_tensor(pat, N, "cpu")
             b1 = make_batches(x, center, c_all, 1)
             bb = make_batches(x, center, c_all, args.batch_size)
-            n_exp = float(np.mean([pipe(*b)[1].sum(-1).float().mean().item() for b in bb]))
+            n_exp = sum(pipe(*b)[1].sum().item() for b in bb) / N      # rata-rata per pasien
             row = {"label": cfg["label"], "method": cfg["method"], "rule": cfg["rule"], "value": cfg["value"],
                    "pattern": pattern_str(pat), "n_available": int(sum(pat)), "n_patients": N, "mean_experts": n_exp}
             row.update(stats("batch1", time_calls(pipe, b1, args.warmup, args.iters, device)))
@@ -115,7 +123,9 @@ def main(argv=None):
                   + (f"  batch{args.batch_size} {bs_ms:.1f} ms" if bs_ms is not None else ""))
 
     out = pd.DataFrame(rows)
-    path = paths.results_dir(args.backbone) / "cost_latency.csv"
+    out.insert(0, "outer", str(outer))
+    out.insert(1, "image_outer", image_outer)
+    path = cost_csv(args.backbone, "latency", outer)
     path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, index=False)
     print(f"tersimpan: {path}")

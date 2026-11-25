@@ -1,0 +1,11 @@
+S:\skripsi-fazil\tools\run_notebooks.py:24: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+  asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())   # zmq butuh selector loop
+S:\skripsi-fazil\tools\run_notebooks.py:24: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+  asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())   # zmq butuh selector loop
+[17:03:40] mulai 11_cost.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[20:40:43] selesai 11_cost.ipynb (217.1 menit)
+[20:40:43] mulai 11_cost.ipynb
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[22:13:11] selesai 11_cost.ipynb (92.5 menit)
+exit 0

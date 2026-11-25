@@ -349,15 +349,31 @@ NB11 = [
     '''),
     M(r'''
         ## Pengukuran
-        Karena masalahnya adalah modalitas yang hilang, biaya diukur di **ke-15 pola** (`PATTERN_MODE = "all"`,
-        sekitar 1 jam untuk DINOv2). Latency batch 1, throughput batch 1, overhead router, dan FLOPs diukur di
-        setiap pola; latency batch 16 hanya di kondisi lengkap. `PATTERN_MODE = "full"` hanya mengukur kondisi
-        lengkap (beberapa menit).
+        Karena masalahnya adalah modalitas yang hilang, biaya diukur di **ke-15 pola** (`PATTERN_MODE = "all"`).
+        Latency batch 1, throughput batch 1, overhead router, dan FLOPs diukur di setiap pola; latency batch 16
+        hanya di kondisi lengkap. `PATTERN_MODE = "full"` hanya mengukur kondisi lengkap (beberapa menit).
+
+        Dua kelompok model diukur:
+        - **final model** (`full`), biaya model yang benar-benar dipakai, citra pasien uji outer fold 0;
+        - **model kelima outer fold** (`0..4`), masing-masing pada **pasien ujinya sendiri** (99 pasien), jadi
+          kelimanya mencakup 495 pasien yang sama dengan AUC nested CV. Ini biaya nested CV, pasangan langsung AUC
+          notebook 09 untuk menjawab rumusan masalah.
+
+        Satu model sekitar 40 menit untuk DINOv2 dan 20 menit untuk ResNet-34. Model yang hasilnya sudah ada
+        dilewati; set `REMEASURE = True` untuk mengukur ulang semuanya.
     '''),
     C(r'''
+        from src.config import FULL, OUTER_FOLDS
+        from src.cost.common import cost_csv
+
         PATTERN_MODE = "all"
-        lt.main(["--backbone", BACKBONE, "--patterns", PATTERN_MODE])
-        fl.main(["--backbone", BACKBONE, "--patterns", PATTERN_MODE])
+        REMEASURE = False
+        for o in [FULL, *OUTER_FOLDS]:
+            for mod, kind in ((lt, "latency"), (fl, "flops")):
+                if REMEASURE or not cost_csv(BACKBONE, kind, o).exists():
+                    mod.main(["--backbone", BACKBONE, "--patterns", PATTERN_MODE, "--outer", str(o)])
+                else:
+                    print(f"dilewati (sudah ada): {paths.rel(cost_csv(BACKBONE, kind, o))}")
         res = paths.results_dir(BACKBONE)
     '''),
     C(r'''
@@ -470,6 +486,102 @@ NB11 = [
         md(f"Rata-rata 15 pola (nested CV): Top-p {e['top_p'].mean():.2f} expert vs pembanding {n_av.mean():.2f}; "
            f"perkiraan GFLOPs {router + e['top_p'].mean() * one:.0f} vs {n_av.mean() * one:.0f} "
            f"(rasio {n_av.mean() * one / (router + e['top_p'].mean() * one):.2f}×).")
+    '''),
+    M(r'''
+        ## Biaya nested CV (model kelima outer fold, diukur)
+        Setiap model outer fold diukur pada pasien ujinya sendiri dengan nilai operasional outer fold itu, sama
+        seperti prediksi nested CV di notebook 09. Angka per pola adalah rata-rata kelima outer fold (masing-masing
+        99 pasien, jadi sama dengan rata-rata atas 495 pasien). Pemeriksaan: jumlah expert yang dijalankan saat
+        pengukuran harus sama dengan jumlah expert di prediksi nested CV (`performance_by_pattern.csv`); selisih
+        kecil mungkin karena bf16 pada pasien yang bobot router-nya tepat di batas aturan.
+    '''),
+    C(r'''
+        miss = [o for o in OUTER_FOLDS for k in ("latency", "flops") if not cost_csv(BACKBONE, k, o).exists()]
+        if miss:
+            md(f"*Belum diukur untuk outer fold {sorted(set(miss))}. Jalankan sel pengukuran di atas.*")
+        else:
+            lo = pd.concat([pd.read_csv(cost_csv(BACKBONE, "latency", o), dtype={"pattern": str}) for o in OUTER_FOLDS])
+            fo = pd.concat([pd.read_csv(cost_csv(BACKBONE, "flops", o), dtype={"pattern": str}) for o in OUTER_FOLDS])
+            bp = pd.read_csv(paths.results_dir(BACKBONE, "test") / "performance_by_pattern.csv", dtype={"pattern": str})
+            T1C_I = MODALITIES.index("T1c")
+            pats = sorted(lo["pattern"].unique(), key=lambda p: (-p.count("1"), p[T1C_I] == "0", p))
+            COMP = ["concat_fusion", "static_weight_gating", "post_expert_gating"]
+            PROP = ["proposed_top_p", "proposed_top_k", "proposed_threshold"]
+            Ln = lo.pivot_table(index="pattern", columns="label", values="batch1_median_ms").reindex(pats)
+            Gn = fo.pivot_table(index="pattern", columns="label", values="gflops_per_patient_mean").reindex(pats)
+            En = lo.pivot_table(index="pattern", columns="label", values="mean_experts").reindex(pats)
+
+            # pemeriksaan jumlah expert terhadap prediksi nested CV
+            Ep = bp.pivot_table(index="pattern", columns="label", values="mean_experts").reindex(pats)
+            diff = (En[PROP] - Ep[PROP]).abs().max()
+            md("Selisih maksimum jumlah expert per pola (pengukuran vs prediksi nested CV): "
+               + ", ".join(f"{viz.METHOD_LABEL[l]} {diff[l]:.3f}" for l in PROP))
+
+            # kondisi lengkap per outer fold
+            f1 = lo[lo["pattern"] == "1111"]
+            per_outer = f1.pivot_table(index="outer", columns="label", values="batch1_median_ms")
+            ex_outer = f1.pivot_table(index="outer", columns="label", values="mean_experts")
+            tab = pd.DataFrame({"expert Top-p": ex_outer["proposed_top_p"].round(2),
+                                "Top-p (ms)": per_outer["proposed_top_p"].round(1),
+                                "expert Top-k": ex_outer["proposed_top_k"].round(2),
+                                "Top-k (ms)": per_outer["proposed_top_k"].round(1),
+                                "pembanding (ms)": per_outer[COMP].mean(1).round(1),
+                                "rasio Top-p": (per_outer[COMP].mean(1) / per_outer["proposed_top_p"]).round(2)})
+            md("### Kondisi lengkap per outer fold (latency batch 1, median)")
+            display(tab)
+
+            # per pola, rata-rata kelima outer fold
+            fig, axes = plt.subplots(1, 2, figsize=(17, 5), sharex=True)
+            for label in [l for l in PROP + COMP + ["single_modality"] if l in Ln]:
+                kw = dict(marker="o", markersize=4, linewidth=2 if label.startswith("proposed") else 1.2,
+                          color=viz.METHOD_COLOR[label], label=viz.METHOD_LABEL[label])
+                axes[0].plot(range(len(pats)), Ln[label], **kw)
+                axes[1].plot(range(len(pats)), Gn[label], **kw)
+            for ax, lab in zip(axes, ("latency batch 1, median (ms)", "GFLOPs per pasien")):
+                ax.set_xticks(range(len(pats)), [viz.pattern_label(p) for p in pats], rotation=60, ha="right", fontsize=8)
+                ax.set_ylabel(lab); ax.set_ylim(bottom=0)
+            axes[0].legend(fontsize=8)
+            fig.suptitle("Biaya nested CV per pola, rata-rata kelima model outer fold "
+                         "(kiri ke kanan: modalitas tersedia makin sedikit)")
+            plt.tight_layout(); save_show(fig, "cost_nested_by_pattern", BACKBONE)
+            per_pat = pd.DataFrame({
+                "modalitas tersedia": [p.count("1") for p in pats],
+                "expert Top-p": En["proposed_top_p"].round(2).to_numpy(),
+                "Top-p (ms)": Ln["proposed_top_p"].round(1).to_numpy(),
+                "pembanding (ms)": Ln[COMP].mean(1).round(1).to_numpy(),
+                "rasio latency": (Ln[COMP].mean(1) / Ln["proposed_top_p"]).round(2).to_numpy(),
+                "rasio GFLOPs": (Gn[COMP].mean(1) / Gn["proposed_top_p"]).round(2).to_numpy(),
+            }, index=[viz.pattern_label(p) for p in pats])
+            md("### Per pola (rata-rata kelima outer fold)")
+            display(per_pat)
+    '''),
+    M(r'''
+        ## AUC dan biaya nested CV berdampingan (untuk Bab IV)
+        AUC dari notebook 09 (495 pasien, prediksi nested CV) dan biaya dari pengukuran di atas (model yang sama,
+        pasien yang sama). Kolom terakhir adalah biaya final model, yaitu model yang benar-benar dipakai.
+    '''),
+    C(r'''
+        if not miss:
+            perf = {k: pd.read_csv(paths.results_dir(BACKBONE, "test") / f"performance_{k}.csv").set_index("label")
+                    for k in ("full", "mean15")}
+            lf = pd.read_csv(cost_csv(BACKBONE, "latency", FULL), dtype={"pattern": str})
+            Lf = lf.pivot_table(index="pattern", columns="label", values="batch1_median_ms")
+            labels = [l for l in viz.order_labels(Ln.columns) if l in perf["full"].index and l != "pre_execution_gating"]
+            pair = pd.DataFrame({
+                "AUC lengkap": perf["full"].loc[labels, "auc"].round(3),
+                "AUC rata-rata 15 pola": perf["mean15"].loc[labels, "auc"].round(3),
+                "expert lengkap": En.loc["1111", labels].round(2),
+                "ms lengkap": Ln.loc["1111", labels].round(1),
+                "ms rata-rata 15 pola": Ln[labels].mean().round(1),
+                "GFLOPs lengkap": Gn.loc["1111", labels].round(0),
+                "GFLOPs rata-rata 15 pola": Gn[labels].mean().round(0),
+                "ms lengkap, final model": Lf.loc["1111", labels].round(1),
+            })
+            pair.index = [viz.METHOD_LABEL[l] for l in labels]
+            display(pair)
+            pair.to_csv(res / "cost_nested_vs_auc.csv")
+            md("Tersimpan di `cost_nested_vs_auc.csv`. Rata-rata 15 pola untuk Single-Modality (T1c) hanya atas 8 pola "
+               "yang memuat T1c.")
     '''),
 ]
 
