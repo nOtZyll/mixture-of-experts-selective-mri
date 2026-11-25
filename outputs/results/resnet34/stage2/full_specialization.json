@@ -1,5 +1,5 @@
 {
-  "created": "2026-11-23T20:17:37",
+  "created": "2026-11-25T15:14:49",
   "backbone": "resnet34",
   "outer": "full",
   "set": "inner_oof",

@@ -50,7 +50,7 @@ NB13 = [
         viz.heatmap(axes[1], np.array(spec["auc_matrix"]), [f"in {m}" for m in MODALITIES],
                     [f"expert {m}" for m in MODALITIES], f"spesialisasi: {'LULUS' if spec['passed'] else 'GAGAL'}",
                     bold_diag=True, vmin=0.5, vmax=1.0)
-        plt.tight_layout(); plt.show()
+        plt.tight_layout(); save_show(fig, "final_stage2_epochs_specialization", BACKBONE)
     '''),
     M(r'''
         ## 2–3 · Target kegunaan dan TPE
@@ -79,6 +79,29 @@ NB13 = [
         md(f"**Final model:** konfigurasi `{final['selected']}`, nilai operasional {final['operating_points']}, "
            f"SD bobot router {final['router_adaptivity']['sd_within']:.3f}. Checkpoint metode yang diusulkan: "
            f"`{final['checkpoints'][final['selected']]}`. Perkiraan performa = nested CV 495 pasien (notebook 09).")
+    '''),
+    M(r'''
+        ## 7 · Kurva training (untuk naskah)
+        **Tahap 2.** Kurva WCE train dan validasi 5-fold CV tiap expert sampai `max_epochs`. Kurva validasi adalah
+        dasar pemilihan epoch (garis merah). WCE train tidak direkam saat pemilihan, jadi run inner diulang dari
+        feature cache dengan seed yang sama (sekitar setengah menit, checkpoint tidak disentuh); kode memeriksa
+        bahwa kurva validasi hasil ulang sama dengan yang tersimpan.
+
+        **Tahap 3.** Kurva L_val inner CV yang dipakai memilih epoch (putus-putus, sampai 60 epoch), serta loss
+        train dan L_val run cv dan loss train run final sampai epoch terpilih. Loss train Tahap 3 dihitung pada
+        pola ketersediaan acak dan memuat suku regularisasi (entropi; kegunaan dikali λ, sehingga pada curriculum
+        nilainya jauh di atas L_val), sedangkan L_val adalah WCE rata-rata 15 pola. Yang dibaca adalah bentuk
+        kurvanya, bukan selisih nilainya.
+    '''),
+    C(r'''
+        from src.eval import training_curves as tcv
+
+        tcv.main(["--backbone", BACKBONE, "--outer", "full"])
+        d2 = tcv.stage2_curves(BACKBONE, FULL)
+        md("Selisih maksimum kurva validasi hasil ulang terhadap `epochs.json`: "
+           + ", ".join(f"{m} {d2['modalities'][m]['max_abs_diff_vs_stored']:.1e}" for m in MODALITIES))
+        show_png(paths.figures_dir(BACKBONE) / "training_curves_stage2_full.png", width=1300)
+        show_png(paths.figures_dir(BACKBONE) / "training_curves_stage3_full.png", width=1300)
     '''),
 ]
 

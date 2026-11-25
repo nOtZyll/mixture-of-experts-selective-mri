@@ -1,5 +1,5 @@
 {
-  "created": "2026-11-19T20:15:12",
+  "created": "2026-11-25T14:31:53",
   "backbone": "dinov2_vitb14",
   "outer": "full",
   "config": "post_expert_gating",

@@ -58,7 +58,8 @@ def main(argv=None):
                 n_exp.append(pipe(*args_i)[1].sum().item())
                 if isinstance(method, Proposed):
                     router.append(count_flops(pipe.route, args_i[0], args_i[2]))
-            rows.append({"label": cfg["label"], "pattern": pattern_str(pat), "n_patients": N,
+            rows.append({"label": cfg["label"], "pattern": pattern_str(pat), "n_available": int(sum(pat)),
+                         "n_patients": N,
                          "mean_experts": float(np.mean(n_exp)),
                          "gflops_per_patient_mean": np.mean(per_patient) / 1e9,
                          "gflops_per_patient_median": np.median(per_patient) / 1e9,

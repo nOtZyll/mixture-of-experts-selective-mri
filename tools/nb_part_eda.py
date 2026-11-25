@@ -25,6 +25,7 @@ NB01B = [
         input model. Kelompok A memakai label hanya untuk menghitung proporsi kelas dan subgroup.
 
         **Output:** `outputs/eda/` (dibuat oleh `src/data/eda.py`, sekitar 2 menit; dilewati bila sudah ada).
+        Grafik untuk naskah disimpan sebagai PNG di `outputs/figures/eda/`.
     '''),
     SETUP_MD, SETUP,
     C(r'''
@@ -57,7 +58,7 @@ NB01B = [
                 color=[viz.CLASS_COLOR[0 if k < 4 else 1] for k in g.index], title="pasien per derajat")
         viz.bar(axes[1], [viz.CLASS_LABEL[k] for k in cls.index], cls.values,
                 color=[viz.CLASS_COLOR[k] for k in cls.index], title="pasien per kelas")
-        plt.tight_layout(); plt.show()
+        plt.tight_layout(); save_show(fig, "a1_class_distribution", "eda")
 
         w = class_weights(man["y"].values).numpy()
         splits = load_splits()
@@ -197,7 +198,7 @@ NB01B = [
                 patch.set_facecolor(col)
             ax.plot([], [], color=col, lw=8, label=ver)
         ax.set_xticks(pos, MODALITIES); ax.set_ylabel("CV median per slice"); ax.legend()
-        viz.style(ax); plt.tight_layout(); plt.show()
+        viz.style(ax); plt.tight_layout(); save_show(fig, "b6_intensity_nonuniformity", "eda")
     '''),
     C(r'''
         # Contoh satu pasien: mentah, _bias, dan setelah normalisasi (clip persentil 1-99 lalu z-score di mask)
@@ -218,7 +219,7 @@ NB01B = [
         fig, axes = plt.subplots(1, 3, figsize=(12, 4.2))
         for ax, img, t in zip(axes, (raw, bias, normed), ("mentah", "_bias", "_bias, clip 1–99 + z-score")):
             viz.show_slice(ax, np.where(mask, img, 0)[:, :, z], f"{pid} {mod} z={z}: {t}", robust=True)
-        plt.tight_layout(); plt.show()
+        plt.tight_layout(); save_show(fig, "b6_normalization_example", "eda")
     '''),
     M(r'''
         **Keputusan.**
@@ -294,7 +295,7 @@ NB01B = [
             axes[i].axvline(0, color="k", lw=1); axes[i].axvline(off.median(), color="k", ls="--", lw=1, label="median")
             axes[i].set_xlabel("pusat massa tumor − z_c (slice)"); axes[i].set_title(r); axes[i].legend(fontsize=8)
             viz.style(axes[i])
-        plt.tight_layout(); plt.show()
+        plt.tight_layout(); save_show(fig, "c8_tumor_position", "eda")
     '''),
     M(r'''
         **Keputusan.** Pusat tumor cenderung sedikit di atas z_c dan tumor setebal puluhan slice, lebih tebal
@@ -331,7 +332,7 @@ NB01B = [
             ax.axvline(16, color="#999999", ls=":", lw=1)
             ax.axvline(CFG["preprocess"]["n_anchors"], color="k", ls="--", lw=1)
             ax.set_xlabel("jumlah anchor"); ax.set_title(lab, fontsize=10); ax.legend(fontsize=8); viz.style(ax)
-        plt.tight_layout(); plt.show()
+        plt.tight_layout(); save_show(fig, "c9_anchor_coverage", "eda")
 
         key = summ[summ["step"] == 3].pivot_table(index="n_anchors", columns="region",
                                                   values=["median_seen", "p10_seen", "none_seen", "max_seen"])

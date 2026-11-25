@@ -8,8 +8,11 @@ Model cost.outer (default final model); citra pasien uji outer fold cost.image_o
   throughput        N / T untuk seluruh pasien uji (batch 1 dan batch 16)
   overhead router   router saja (pindah anchor router + router), cara yang sama
 
+Dengan --patterns all, latency batch 1, throughput batch 1, dan overhead router diukur di ke-15 pola; latency dan
+throughput batch 16 hanya di kondisi lengkap kecuali --batched all (batch 16 paling lama diukur).
+
 Output: outputs/results/{backbone}/cost_latency.csv
-Jalankan:  python -m src.cost.latency --backbone dinov2_vitb14 [--patterns full|all]
+Jalankan:  python -m src.cost.latency --backbone dinov2_vitb14 [--patterns full|all] [--batched full|all]
 """
 import argparse
 import sys
@@ -70,6 +73,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backbone", required=True, choices=BACKBONES)
     ap.add_argument("--patterns", choices=["full", "all"], default="all")
+    ap.add_argument("--batched", choices=["full", "all"], default="full",
+                    help="pola yang diukur dengan batch 16 (default hanya kondisi lengkap)")
     ap.add_argument("--warmup", type=int, default=CCFG["warmup"])
     ap.add_argument("--iters", type=int, default=CCFG["iters"])
     ap.add_argument("--batch-size", type=int, default=CCFG["batch_size"])
@@ -95,18 +100,19 @@ def main(argv=None):
             bb = make_batches(x, center, c_all, args.batch_size)
             n_exp = float(np.mean([pipe(*b)[1].sum(-1).float().mean().item() for b in bb]))
             row = {"label": cfg["label"], "method": cfg["method"], "rule": cfg["rule"], "value": cfg["value"],
-                   "pattern": pattern_str(pat), "n_patients": N, "mean_experts": n_exp}
+                   "pattern": pattern_str(pat), "n_available": int(sum(pat)), "n_patients": N, "mean_experts": n_exp}
             row.update(stats("batch1", time_calls(pipe, b1, args.warmup, args.iters, device)))
-            row.update(stats(f"batch{args.batch_size}", time_calls(pipe, bb, args.warmup, args.iters, device)))
             row["throughput_batch1_per_s"] = throughput(pipe, b1, device)
-            row[f"throughput_batch{args.batch_size}_per_s"] = throughput(pipe, bb, device)
+            if args.batched == "all" or pat == FULL_PATTERN:
+                row.update(stats(f"batch{args.batch_size}", time_calls(pipe, bb, args.warmup, args.iters, device)))
+                row[f"throughput_batch{args.batch_size}_per_s"] = throughput(pipe, bb, device)
             if isinstance(method, Proposed):
                 route = lambda xb, cb, ccb: pipe.route(xb, ccb).cpu()      # noqa: E731
                 row.update(stats("router_batch1", time_calls(route, b1, args.warmup, args.iters, device)))
             rows.append(row)
-            print(f"{cfg['label']:<22} {pattern_str(pat)}  E|S| {n_exp:.2f}  "
-                  f"batch1 {row['batch1_median_ms']:.2f} ms  batch{args.batch_size} "
-                  f"{row[f'batch{args.batch_size}_median_ms']:.1f} ms")
+            bs_ms = row.get(f"batch{args.batch_size}_median_ms")
+            print(f"{cfg['label']:<22} {pattern_str(pat)}  E|S| {n_exp:.2f}  batch1 {row['batch1_median_ms']:.2f} ms"
+                  + (f"  batch{args.batch_size} {bs_ms:.1f} ms" if bs_ms is not None else ""))
 
     out = pd.DataFrame(rows)
     path = paths.results_dir(args.backbone) / "cost_latency.csv"

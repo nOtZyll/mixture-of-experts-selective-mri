@@ -33,9 +33,10 @@ from src.train.epochs import choose_epochs
 S2 = CFG["stage2"]
 
 
-def fit_expert(expert: Expert, h_tr, y_tr, cw, epochs: int, h_ev=None, y_ev=None) -> list:
+def fit_expert(expert: Expert, h_tr, y_tr, cw, epochs: int, h_ev=None, y_ev=None, train_curve: list | None = None) -> list:
     """AdamW, WCE, batch 32, tepat `epochs` epoch. Bila h_ev diberikan, kembalian = WCE eval tiap epoch
-    (hanya direkam, tidak memengaruhi training)."""
+    (hanya direkam, tidak memengaruhi training). Bila train_curve (list) diberikan, WCE seluruh pasien train
+    (mode eval, setelah tiap epoch) ditambahkan ke list itu; dipakai untuk gambar kurva training saja."""
     opt = torch.optim.AdamW(expert.parameters(), lr=S2["lr"], weight_decay=S2["weight_decay"])
     curve = []
     n = len(y_tr)
@@ -48,10 +49,13 @@ def fit_expert(expert: Expert, h_tr, y_tr, cw, epochs: int, h_ev=None, y_ev=None
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
-        if h_ev is not None:
+        if h_ev is not None or train_curve is not None:
             expert.eval()
             with torch.no_grad():
-                curve.append(weighted_ce(expert(h_ev)[1], y_ev, cw).item())
+                if h_ev is not None:
+                    curve.append(weighted_ce(expert(h_ev)[1], y_ev, cw).item())
+                if train_curve is not None:
+                    train_curve.append(weighted_ce(expert(h_tr)[1], y_tr, cw).item())
     expert.eval()
     return curve
 

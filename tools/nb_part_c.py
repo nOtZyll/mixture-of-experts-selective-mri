@@ -63,7 +63,7 @@ NB09 = [
             ax.set_title(title); ax.set_xlabel("rata-rata jumlah expert dijalankan")
         axes[0].set_ylabel("AUC [IK 95%]")
         axes[1].legend(fontsize=8, loc="lower right")
-        plt.tight_layout(); plt.show()
+        plt.tight_layout(); save_show(fig, "performance_vs_experts", BACKBONE)
     '''),
     M(r'''
         ## AUC per pola ketersediaan
@@ -77,10 +77,13 @@ NB09 = [
         im = viz.heatmap(ax, A.to_numpy(), [viz.METHOD_LABEL[l] for l in labels], [viz.pattern_label(p) for p in pats],
                          "AUC per pola (kosong = metode tidak berlaku)", vmin=0.5, vmax=1.0)
         fig.colorbar(im, ax=ax, label="AUC")
-        plt.tight_layout(); plt.show()
+        plt.tight_layout(); save_show(fig, "auc_by_pattern", BACKBONE)
     '''),
     M(r'''
         ## Kurva aturan keputusan: inner CV (dasar pemilihan) dan pasien uji
+        Kurva pasien uji memakai grid nilai yang sama untuk kelima outer fold; titik besar adalah hasil nilai
+        operasional yang benar-benar dipakai. Titik itu tidak harus berada di kurva, karena setiap outer fold
+        memakai nilai operasionalnya sendiri.
     '''),
     C(r'''
         fg.main(["--backbone", BACKBONE])
@@ -110,8 +113,48 @@ NB09 = [
         ax.axvline(-CFG["eval"]["ni_margin"], color=viz.PALETTE[7], linestyle="--", linewidth=1)
         ax.set_xlabel("selisih AUC dan IK 95%  (titik penuh = non-inferior; garis merah = −0,05)")
         ax.grid(axis="y", visible=False)
-        plt.tight_layout(); plt.show()
+        plt.tight_layout(); save_show(fig, "noninferiority", BACKBONE)
         boot[["rule", "comparator", "condition", "role", "delta_auc", "ci_low", "ci_high", "non_inferior"]]
+    '''),
+    M(r'''
+        ## Non-inferiority per pola ketersediaan (pendukung)
+        RQ1 menanyakan performa **ketika sebagian modalitas tidak tersedia**. Uji utama di atas hanya kondisi
+        lengkap dan rata-rata 15 pola. Di sini selisih AUC berpasangan Top-p − pembanding dihitung pada setiap pola,
+        serta rata-rata 7 pola **tanpa T1c** (modalitas terkuat hilang) dan 8 pola dengan T1c, dengan resample
+        pasien yang sama. Ada 45 perbandingan per pola tanpa koreksi perbandingan berganda, jadi yang dibaca adalah
+        polanya secara keseluruhan: berapa pola yang batas bawah IK-nya melewati −0,05, dan berapa yang IK-nya
+        seluruhnya di bawah 0 (lebih rendah secara signifikan tetapi masih dalam margin).
+    '''),
+    C(r'''
+        bpat = pd.read_csv(RES / "bootstrap_by_pattern.csv", dtype={"pattern": str})
+        grp = bpat[bpat["condition"] != "pattern"].copy()
+        grp["kelompok"] = grp["condition"].map({"no_t1c": "7 pola tanpa T1c", "with_t1c": "8 pola dengan T1c"})
+        grp["pembanding"] = grp["comparator"].map(viz.METHOD_LABEL)
+        display(grp.set_index(["kelompok", "pembanding"])[["auc_proposed", "auc_comparator", "delta_auc", "ci_low",
+                                                            "ci_high", "non_inferior"]].round(3))
+
+        per = bpat[bpat["condition"] == "pattern"].copy()
+        pats = sorted(per["pattern"].unique(), key=lambda p: (p[MODALITIES.index("T1c")] == "1", -p.count("1"), p))
+        comps = list(per["comparator"].unique())
+        fig, ax = plt.subplots(figsize=(10, 0.42 * len(pats) + 1.6))
+        for j, m in enumerate(comps):
+            d = per[per["comparator"] == m].set_index("pattern").loc[pats]
+            yy = np.arange(len(pats)) + (j - 1) * 0.25
+            col = viz.METHOD_COLOR[m]
+            ax.hlines(yy, d["ci_low"], d["ci_high"], color=col, linewidth=2)
+            ax.scatter(d["delta_auc"], yy, s=30, color=col, zorder=5, label=f"vs {viz.METHOD_LABEL[m]}")
+        n_no = sum(p[MODALITIES.index("T1c")] == "0" for p in pats)
+        ax.axhline(n_no - 0.5, color=viz.INK2, linewidth=1)
+        ax.set_yticks(range(len(pats)), [viz.pattern_label(p) for p in pats], fontsize=8); ax.invert_yaxis()
+        ax.axvline(0, color=viz.INK2, linewidth=1)
+        ax.axvline(-CFG["eval"]["ni_margin"], color=viz.PALETTE[7], linestyle="--", linewidth=1)
+        ax.set_xlabel("selisih AUC Top-p − pembanding dan IK 95%  (garis merah = −0,05)")
+        ax.set_title(f"per pola: {n_no} pola teratas tanpa T1c"); ax.legend(fontsize=8, loc="lower left")
+        ax.grid(axis="y", visible=False)
+        plt.tight_layout(); save_show(fig, "noninferiority_by_pattern", BACKBONE)
+        md(f"Pola yang batas bawah IK-nya ≤ −0,05: **{int((~per['non_inferior']).sum())} dari {len(per)}**. "
+           f"Pola dengan IK seluruhnya di bawah 0: **{int(per['ci_below_zero'].sum())}** "
+           f"({', '.join(f'{viz.pattern_label(p)} vs {viz.METHOD_LABEL[m]}' for p, m in per.loc[per['ci_below_zero'], ['pattern', 'comparator']].itertuples(index=False)) or 'tidak ada'}).")
     '''),
     M(r'''
         ## Performa tiap expert (RQ2)
@@ -125,7 +168,7 @@ NB09 = [
         for x, v in zip(ea["expert"], ea["auc"]):
             ax.annotate(f"{v:.3f}", (x, v), ha="center", va="bottom", xytext=(0, 8), textcoords="offset points", fontsize=9)
         ax.set_ylim(0.5, 1.0); ax.set_ylabel("AUC [IK 95%]"); ax.grid(axis="x", visible=False)
-        plt.tight_layout(); plt.show()
+        plt.tight_layout(); save_show(fig, "expert_auc", BACKBONE)
     '''),
 ]
 
@@ -306,10 +349,13 @@ NB11 = [
     '''),
     M(r'''
         ## Pengukuran
-        `PATTERN_MODE = "full"` hanya kondisi keempat modalitas (cepat); `"all"` mengukur ke-15 pola (sekitar 1 jam).
+        Karena masalahnya adalah modalitas yang hilang, biaya diukur di **ke-15 pola** (`PATTERN_MODE = "all"`,
+        sekitar 1 jam untuk DINOv2). Latency batch 1, throughput batch 1, overhead router, dan FLOPs diukur di
+        setiap pola; latency batch 16 hanya di kondisi lengkap. `PATTERN_MODE = "full"` hanya mengukur kondisi
+        lengkap (beberapa menit).
     '''),
     C(r'''
-        PATTERN_MODE = "full"
+        PATTERN_MODE = "all"
         lt.main(["--backbone", BACKBONE, "--patterns", PATTERN_MODE])
         fl.main(["--backbone", BACKBONE, "--patterns", PATTERN_MODE])
         res = paths.results_dir(BACKBONE)
@@ -327,7 +373,7 @@ NB11 = [
             for y_, (m_, e_) in enumerate(zip(med, f["mean_experts"])):
                 ax.text(m_, y_, f"   {m_:.1f} ms · {e_:.2f} expert", va="center", fontsize=8)
             ax.set_xlabel("latency median (ms); garis = IQR"); ax.set_title(title); ax.grid(axis="y", visible=False)
-        plt.tight_layout(); plt.show()
+        plt.tight_layout(); save_show(fig, "cost_latency_full", BACKBONE)
         f[["label", "mean_experts", "batch1_median_ms", "router_batch1_median_ms",
            "throughput_batch1_per_s", f"throughput_batch{BS}_per_s"]].set_index("label")
     '''),
@@ -348,9 +394,82 @@ NB11 = [
         for ax in axes:
             ax.set_xlabel("rata-rata jumlah expert dijalankan")
         axes[0].legend(fontsize=8)
-        plt.tight_layout(); plt.show()
+        plt.tight_layout(); save_show(fig, "cost_vs_experts", BACKBONE)
         fp[fp["pattern"] == "1111"].set_index("label")[["mean_experts", "gflops_per_patient_mean", "router_gflops",
                                                          "backbone_gflops_one_modality"]]
+    '''),
+    M(r'''
+        ## Biaya per pola ketersediaan (final model, diukur)
+        Pembanding menjalankan semua modalitas yang tersedia, jadi biayanya turun bila modalitas hilang. Metode yang
+        diusulkan menjalankan expert sesuai aturan keputusan di antara modalitas yang tersedia. Penghematan relatif
+        karena itu paling besar pada kondisi lengkap dan mengecil ketika modalitas yang tersedia tinggal sedikit;
+        pada pola satu modalitas semua metode menjalankan satu expert. Rasio = rata-rata latency ketiga pembanding
+        (concat, static, post-expert) dibagi latency metode yang diusulkan.
+    '''),
+    C(r'''
+        if lat["pattern"].nunique() == 1:
+            md("*Hanya kondisi lengkap yang diukur. Jalankan ulang sel pengukuran dengan `PATTERN_MODE = 'all'`.*")
+        else:
+            T1C_I = MODALITIES.index("T1c")
+            pats = sorted(lat["pattern"].unique(), key=lambda p: (-p.count("1"), p[T1C_I] == "0", p))
+            COMP = ["concat_fusion", "static_weight_gating", "post_expert_gating"]
+            SHOW = ["proposed_top_p", "proposed_top_k", "proposed_threshold"] + COMP + ["single_modality"]
+            Lm = lat.pivot_table(index="pattern", columns="label", values="batch1_median_ms").reindex(pats)
+            Em = lat.pivot_table(index="pattern", columns="label", values="mean_experts").reindex(pats)
+            Gm = fp.pivot_table(index="pattern", columns="label", values="gflops_per_patient_mean").reindex(pats)
+
+            fig, axes = plt.subplots(1, 2, figsize=(17, 5), sharex=True)
+            for label in [l for l in SHOW if l in Lm]:
+                kw = dict(marker="o", markersize=4, linewidth=2 if label.startswith("proposed") else 1.2,
+                          color=viz.METHOD_COLOR[label], label=viz.METHOD_LABEL[label])
+                axes[0].plot(range(len(pats)), Lm[label], **kw)
+                axes[1].plot(range(len(pats)), Gm[label], **kw)
+            for ax, lab in zip(axes, ("latency batch 1, median (ms)", "GFLOPs per pasien")):
+                ax.set_xticks(range(len(pats)), [viz.pattern_label(p) for p in pats], rotation=60, ha="right", fontsize=8)
+                ax.set_ylabel(lab); ax.set_ylim(bottom=0)
+            axes[0].legend(fontsize=8)
+            fig.suptitle("Biaya final model per pola (kiri ke kanan: modalitas tersedia makin sedikit)")
+            plt.tight_layout(); save_show(fig, "cost_by_pattern", BACKBONE)
+
+            per_pat = pd.DataFrame({
+                "modalitas tersedia": [p.count("1") for p in pats],
+                "expert Top-p": Em["proposed_top_p"].round(2).to_numpy(),
+                "Top-p (ms)": Lm["proposed_top_p"].round(1).to_numpy(),
+                "pembanding (ms)": Lm[COMP].mean(1).round(1).to_numpy(),
+                "rasio latency": (Lm[COMP].mean(1) / Lm["proposed_top_p"]).round(2).to_numpy(),
+                "rasio GFLOPs": (Gm[COMP].mean(1) / Gm["proposed_top_p"]).round(2).to_numpy(),
+            }, index=[viz.pattern_label(p) for p in pats])
+            display(per_pat)
+            md(f"Rata-rata 15 pola: Top-p {Lm['proposed_top_p'].mean():.1f} ms vs pembanding "
+               f"{Lm[COMP].mean(1).mean():.1f} ms (rasio {Lm[COMP].mean(1).mean() / Lm['proposed_top_p'].mean():.2f}×); "
+               f"GFLOPs {Gm['proposed_top_p'].mean():.0f} vs {Gm[COMP].mean(1).mean():.0f}.")
+    '''),
+    M(r'''
+        ## Biaya per pola dari jumlah expert nested CV (perkiraan)
+        Final model di atas memakai satu set nilai operasional. Nested CV (notebook 09) memakai nilai operasional
+        tiap outer fold, sehingga jumlah expert per pola bisa berbeda. FLOPs per pasien hampir seluruhnya backbone,
+        jadi diperkirakan dari jumlah expert: router + n × FLOPs backbone satu modalitas (dari pengukuran di atas).
+        Adapter dan fusion diabaikan (kurang dari 0,01% FLOPs).
+    '''),
+    C(r'''
+        bp = pd.read_csv(paths.results_dir(BACKBONE, "test") / "performance_by_pattern.csv", dtype={"pattern": str})
+        one = float(fp["backbone_gflops_one_modality"].iloc[0])
+        router = float(fp["router_gflops"].dropna().iloc[0])
+        T1C_I = MODALITIES.index("T1c")
+        pats = sorted(bp["pattern"].unique(), key=lambda p: (-p.count("1"), p[T1C_I] == "0", p))
+        e = {r: bp[bp["label"] == f"proposed_{r}"].set_index("pattern")["mean_experts"].reindex(pats)
+             for r in ("top_p", "top_k", "threshold")}
+        n_av = pd.Series([p.count("1") for p in pats], index=pats)
+        est = pd.DataFrame({"modalitas tersedia": n_av,
+                            **{f"expert {viz.RULE_LABEL[r]}": e[r].round(2) for r in e},
+                            "GFLOPs Top-p": (router + e["top_p"] * one).round(0),
+                            "GFLOPs pembanding": (n_av * one).round(0),
+                            "rasio Top-p": (n_av * one / (router + e["top_p"] * one)).round(2)})
+        est.index = [viz.pattern_label(p) for p in pats]
+        display(est)
+        md(f"Rata-rata 15 pola (nested CV): Top-p {e['top_p'].mean():.2f} expert vs pembanding {n_av.mean():.2f}; "
+           f"perkiraan GFLOPs {router + e['top_p'].mean() * one:.0f} vs {n_av.mean() * one:.0f} "
+           f"(rasio {n_av.mean() * one / (router + e['top_p'].mean() * one):.2f}×).")
     '''),
 ]
 

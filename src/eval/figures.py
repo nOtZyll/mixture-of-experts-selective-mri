@@ -4,6 +4,7 @@ Output: outputs/figures/{backbone}/
   specialization.png    matriks AUC Tahap 2 dari prediksi out-of-fold inner CV, rata-rata kelima outer fold
   curve_cv.png          AUC inner CV terhadap rata-rata jumlah expert per outer fold (dasar nilai operasional)
   curve_test.png        hal yang sama pada pasien uji gabungan (rata-rata 15 pola dan kondisi lengkap)
+  training_curves_*.png kurva loss Tahap 2 dan Tahap 3 (lihat src/eval/training_curves.py)
 
 Jalankan:  python -m src.eval.figures --backbone dinov2_vitb14
 """
@@ -69,15 +70,22 @@ def curve_cv(backbone, out):
 
 
 def curve_test(backbone, out):
-    df = pd.read_csv(paths.results_dir(backbone, "test") / "curve.csv")
-    df = df[df["method"] == "proposed"]
+    """Grid aturan keputusan pada konfigurasi terpilih tiap outer fold (prediksi 'proposed_sweep'); titik besar =
+    hasil nilai operasional yang benar-benar dipakai (tiap outer fold memakai nilainya sendiri)."""
+    res = paths.results_dir(backbone, "test")
+    df = pd.read_csv(res / "curve.csv")
+    df = df[df["method"] == "proposed_sweep"]
+    if df.empty:
+        raise ValueError(f"curve.csv tidak memuat method 'proposed_sweep': {sorted(df['method'].unique())}")
+    perf = {c: pd.read_csv(res / f"performance_{c}.csv").set_index("label") for c in ("mean15", "full")}
     fig = Figure(figsize=(11, 4.2))
     axes = fig.subplots(1, 2)
     for ax, cond, title in zip(axes, ("mean15", "full"), ("Rata-rata 15 pola", "Keempat modalitas tersedia")):
         _style(ax)
         for rule in RULE_COLOR:
             d = df[(df["condition"] == cond) & (df["rule"] == rule)].sort_values("mean_experts")
-            _curve(ax, d["mean_experts"], d["auc"], rule)
+            op = perf[cond].loc[f"proposed_{rule}"]
+            _curve(ax, d["mean_experts"], d["auc"], rule, (op["mean_experts"], op["auc"]))
         ax.set_title(title, color=INK)
         ax.set_xlabel("Rata-rata jumlah expert yang dijalankan", color=INK)
     axes[0].set_ylabel("AUC pasien uji (kelima outer fold)", color=INK)

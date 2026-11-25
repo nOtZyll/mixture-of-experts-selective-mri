@@ -32,7 +32,7 @@ SETUP = C(r'''
     from src import paths, viz
     from src.common import get_device, load_json
     from src.config import CFG, MODALITIES
-    from src.nb import ci_table, md, setup, show_png, show_source
+    from src.nb import ci_table, md, save_show, setup, show_png, show_source
 
     setup()
     print("root proyek:", ROOT)

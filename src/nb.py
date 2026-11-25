@@ -35,6 +35,16 @@ def show_source(*objs):
         display(Markdown(f"```python\n{inspect.getsource(o).rstrip()}\n```"))
 
 
+def save_show(fig, name: str, folder: str) -> None:
+    """Simpan gambar ke outputs/figures/{folder}/{name}.png (dpi 200) untuk naskah, lalu tampilkan di notebook."""
+    import matplotlib.pyplot as plt
+    from src import paths
+    out = paths.outputs() / "figures" / folder
+    out.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out / f"{name}.png", dpi=200, bbox_inches="tight")
+    plt.show()
+
+
 def show_png(path, width=900):
     if path.exists():
         display(Image(filename=str(path), width=width))

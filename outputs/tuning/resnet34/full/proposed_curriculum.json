@@ -1,5 +1,5 @@
 {
-  "created": "2026-11-23T21:11:51",
+  "created": "2026-11-25T15:14:49",
   "backbone": "resnet34",
   "outer": "full",
   "config": "proposed_curriculum",

@@ -1,5 +1,5 @@
 {
-  "created": "2026-11-23T20:30:09",
+  "created": "2026-11-25T15:14:49",
   "backbone": "resnet34",
   "outer": "full",
   "config": "post_expert_gating",
