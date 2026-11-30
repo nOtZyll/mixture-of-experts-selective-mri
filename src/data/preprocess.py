@@ -177,25 +177,29 @@ def process_patient(job):
 
 
 def save_visual(pid, out_png):
+    """Lima anchor yang tersebar pada rentang anchor dan slice pusat untuk keempat modalitas (gaya naskah)."""
     from matplotlib.figure import Figure      # tanpa pyplot: tidak mengubah backend notebook
 
+    from src.viz import NASKAH_DPI, NASKAH_W, it, naskah
     d = np.load(paths.img_file(pid))
     x, center, anchors = d["x"].astype(np.float32), d["center"].astype(np.float32), d["anchors"]
     cols = np.linspace(0, len(anchors) - 1, 5).round().astype(int).tolist()
-    fig = Figure(figsize=(2.2 * (len(cols) + 1), 9))
-    axes = fig.subplots(4, len(cols) + 1)
-    for i, mod in enumerate(MODALITIES):
+    with naskah():
+        fig = Figure(figsize=(NASKAH_W, 3.9))
+        axes = fig.subplots(4, len(cols) + 1)
+        for i, mod in enumerate(MODALITIES):
+            for j, a in enumerate(cols):
+                axes[i, j].imshow(x[i, a, 1].T, cmap="gray", origin="lower", vmin=-2.5, vmax=2.5)
+            axes[i, -1].imshow(center[i].T, cmap="gray", origin="lower", vmin=-2.5, vmax=2.5)
+            axes[i, 0].text(-0.08, 0.5, mod, transform=axes[i, 0].transAxes, ha="right", va="center", fontsize=8.5)
         for j, a in enumerate(cols):
-            axes[i, j].imshow(x[i, a, 1].T, cmap="gray", origin="lower", vmin=-2.5, vmax=2.5)
-            axes[i, j].set_title(f"{mod} z={anchors[a]}", fontsize=7)
-        axes[i, -1].imshow(center[i].T, cmap="gray", origin="lower", vmin=-2.5, vmax=2.5)
-        axes[i, -1].set_title(f"{mod} pusat z={int(d['z_c'])}", fontsize=7)
-    for ax in axes.ravel():
-        ax.axis("off")
-    fig.suptitle(pid)
-    fig.tight_layout()
-    out_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_png, dpi=90)
+            axes[0, j].set_title(f"z = {int(anchors[a])}", fontsize=8)
+        axes[0, -1].set_title(it("slice") + f" pusat\nz = {int(d['z_c'])}", fontsize=8)
+        for ax in axes.ravel():
+            ax.axis("off")
+        fig.tight_layout(w_pad=0.2, h_pad=0.2)
+        out_png.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out_png, dpi=NASKAH_DPI, bbox_inches="tight", pad_inches=0.03)
 
 
 def main(argv=None):
@@ -203,7 +207,17 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--limit", type=int, default=None, help="hanya N pasien pertama (uji coba)")
+    ap.add_argument("--visual-only", action="store_true", help="hanya gambar ulang visual check dari cache yang ada")
     args = ap.parse_args(argv)
+    if args.visual_only:
+        out_dir = paths.preprocess_dir()
+        cov = pd.read_csv(out_dir / "lesion_coverage.csv").fillna({"error": ""})
+        ok = cov[cov["error"] == ""]
+        pick = ok["pid"].iloc[np.linspace(0, len(ok) - 1, num=min(PCFG["n_visual"], len(ok))).round().astype(int)]
+        for pid in pick:
+            save_visual(pid, out_dir / "visual" / f"{pid}.png")
+        print(f"visual check: {out_dir / 'visual'}")
+        return 0
 
     manifest = pd.read_csv(paths.manifest_csv())
     manifest = manifest[manifest["complete"] == 1].sort_values("pid")

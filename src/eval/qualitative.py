@@ -56,23 +56,28 @@ def tumor_visibility():
 
 
 def save_figure(pid: str, row: pd.Series, out_png):
+    """Satu pasien: slice pusat keempat modalitas, bobot router, dan expert yang dijalankan (gaya naskah)."""
     from matplotlib.figure import Figure      # tanpa pyplot: tidak mengubah backend notebook
 
     from src.data.images import load_patient_images
+    from src.viz import CLASS_LABEL_NASKAH, NASKAH_DPI, NASKAH_W, it, koma, naskah
     _, center = load_patient_images(pid)
-    fig = Figure(figsize=(3 * len(MODALITIES), 3.4))
-    axes = fig.subplots(1, len(MODALITIES))
-    for i, (ax, m) in enumerate(zip(axes, MODALITIES)):
-        ax.imshow(center[i].astype(np.float32).T, cmap="gray", origin="lower", vmin=-2.5, vmax=2.5)
-        ax.set_title(f"{m}\nw = {row[f'w_{m}']:.2f}, dijalankan {row[f'S_{m}']:.0%}", fontsize=9)
-        ax.axis("off")
-    note = ""
-    if row.get("lesion_not_seen") == True or row.get("core_not_seen") == True:  # noqa: E712 (NaN -> False)
-        note = "  [tumor tidak terlihat anchor]"
-    fig.suptitle(f"{pid}  y = {int(row['y'])}  p(kelas 1) = {row['prob1']:.2f}{note}", fontsize=10)
-    fig.tight_layout()
-    out_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_png, dpi=110)
+    with naskah():
+        fig = Figure(figsize=(NASKAH_W, 1.95))
+        axes = fig.subplots(1, len(MODALITIES))
+        for ax, (i, m) in zip(axes, enumerate(MODALITIES)):
+            ax.imshow(center[i].astype(np.float32).T, cmap="gray", origin="lower", vmin=-2.5, vmax=2.5)
+            status = "dijalankan" if row[f"S_{m}"] > 0.5 else "dilewati"
+            ax.set_title(f"{m}\nw = {koma(row[f'w_{m}'], 2)}, {status}", fontsize=8)
+            ax.axis("off")
+        note = ""
+        if row.get("lesion_not_seen") == True or row.get("core_not_seen") == True:  # noqa: E712 (NaN -> False)
+            note = ";  tumor tidak termuat " + it("anchor")
+        fig.text(0.5, 0.995, f"Label {CLASS_LABEL_NASKAH[int(row['y'])]};  probabilitas derajat 4 = "
+                             f"{koma(row['prob1'], 2)}{note}", ha="center", va="top", fontsize=8.5)
+        fig.tight_layout(rect=(0, 0, 1, 0.9), w_pad=0.3)
+        out_png.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out_png, dpi=NASKAH_DPI, bbox_inches="tight", pad_inches=0.03)
 
 
 def main(argv=None):

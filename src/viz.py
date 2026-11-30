@@ -135,3 +135,71 @@ def weight_bars(ax, w, S=None, title="", labels=MODALITIES):
 def pattern_label(p: str) -> str:
     """'1011' -> 'T1+T2+FLAIR'."""
     return "+".join(m for m, ch in zip(MODALITIES, str(p)) if ch == "1")
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Gaya gambar naskah skripsi (Bab IV). Seluruh gambar naskah dibuat selebar area teks (5,5 inci) sehingga ukuran
+# huruf pada naskah sama dengan ukuran di sini (8,5-9,5 pt), latar putih, huruf serif seperti isi naskah, koma
+# desimal, istilah Inggris miring (mathtext), dan tanpa judul di dalam gambar (judul ada pada keterangan gambar).
+# ---------------------------------------------------------------------------------------------------------------
+from contextlib import contextmanager  # noqa: E402
+
+from matplotlib.ticker import FuncFormatter  # noqa: E402
+
+NASKAH_W = 5.5          # inci, lebar area teks naskah
+NASKAH_DPI = 300
+NASKAH_RC = {
+    "font.family": "serif", "font.serif": ["Times New Roman", "DejaVu Serif"],
+    "mathtext.fontset": "custom", "mathtext.rm": "Times New Roman", "mathtext.it": "Times New Roman:italic",
+    "mathtext.bf": "Times New Roman:bold",
+    "font.size": 9, "axes.labelsize": 9.5, "axes.titlesize": 9.5, "xtick.labelsize": 8.5, "ytick.labelsize": 8.5,
+    "legend.fontsize": 8.5, "legend.frameon": False,
+    "figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
+    "axes.edgecolor": INK2, "axes.labelcolor": INK, "axes.titlecolor": INK, "text.color": INK,
+    "xtick.color": INK2, "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False,
+    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
+    "axes.linewidth": 0.8, "lines.linewidth": 1.5, "lines.markersize": 4, "axes.unicode_minus": True,
+}
+CLASS_LABEL_NASKAH = {0: "derajat 2–3", 1: "derajat 4"}
+
+
+@contextmanager
+def naskah():
+    """Gaya gambar naskah hanya di dalam blok ini; gaya notebook di luar blok tidak berubah."""
+    with plt.rc_context(NASKAH_RC):
+        yield
+
+
+def it(s: str) -> str:
+    """Teks miring (istilah Inggris) lewat mathtext, misalnya it('expert'). Tanda hubung diganti hyphen U+2010
+    agar tidak terbaca sebagai tanda minus oleh mathtext."""
+    return (r"$\mathit{" + s.replace(" ", r"\ ").replace("-", "‐") + "}$") if s else s
+
+
+def koma(x, d=3) -> str:
+    """Angka dengan koma desimal (gaya bahasa Indonesia)."""
+    return f"{x:.{d}f}".replace(".", ",").replace("-", "−")
+
+
+def sumbu_koma(ax, axis="y", d=None):
+    """Label sumbu dengan koma desimal; d = jumlah desimal (None = otomatis dari matplotlib)."""
+    def f(v, _):
+        s = (f"{v:.{d}f}" if d is not None else f"{v:g}")
+        return s.replace(".", ",").replace("-", "−")
+    (ax.yaxis if axis == "y" else ax.xaxis).set_major_formatter(FuncFormatter(f))
+
+
+# Nama metode pada naskah (sama dengan Tabel 4.7); istilah Inggris miring.
+METHOD_LABEL_NASKAH = {
+    "proposed_top_p": "Top-p (diusulkan)", "proposed_top_k": "Top-k (eksplorasi)",
+    "proposed_threshold": it("Threshold") + " (eksplorasi)", "pre_execution_gating": "Seluruh " + it("expert") + " (p = 1,0)",
+    "proposed_entropy": "Konfigurasi " + it("entropy"), "proposed_curriculum": "Konfigurasi " + it("curriculum"),
+    "concat_fusion": it("Concatenation Fusion"), "post_expert_gating": it("Post-Expert Gating"),
+    "static_weight_gating": it("Static-Weight Gating"), "single_modality": "T1c tunggal (acuan)",
+}
+RULE_LABEL_NASKAH = {"top_p": "Top-p", "top_k": "Top-k", "threshold": it("Threshold")}
+
+
+def pattern_label_naskah(p: str) -> str:
+    """Pola ketersediaan untuk naskah: '1111' -> 'T1+T1c+T2+FLAIR'."""
+    return pattern_label(p)
