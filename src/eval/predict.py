@@ -7,6 +7,9 @@
                yang SUDAH ada, sehingga tidak ada pemilihan yang dapat dipengaruhi pasien uji.
   --set final_inner  prediksi out-of-fold 5-fold CV seluruh data (run cv0..cv4 final model, kunci 'full'); dasar
                pemilihan nilai operasional final model. Final model sendiri tidak punya pasien uji.
+  --set sep_inner  test set terpisah: prediksi out-of-fold 5-fold CV pada 396 pasien (run cv0..cv4, kunci 'sep').
+  --set sep_refit  test set terpisah: model refit 396 pasien (jumlah epoch tetap) pada 99 pasien test. Membutuhkan
+           nilai operasional 'sep' yang sudah ada.
 
 Output: outputs/predictions/{backbone}/{set}/{method}.parquet, satu baris per pasien per pola:
   outer, pid, run, pattern, y, prob1, w_T1..w_FLAIR, S_T1..S_FLAIR, rule, value
@@ -33,7 +36,7 @@ import torch
 
 from src import paths
 from src.common import PATTERNS, get_device, load_json, pattern_str, pattern_tensor
-from src.config import BACKBONES, CFG, CV_RUNS, FINAL_RUN, FULL, MAIN_BACKBONE, MODALITIES, OUTER_FOLDS, T1C
+from src.config import BACKBONES, CFG, CV_RUNS, FINAL_RUN, FULL, MAIN_BACKBONE, MODALITIES, OUTER_FOLDS, SEP, T1C
 from src.data.datasets import FeatureBank
 from src.data.splits import get_run, load_splits
 from src.eval.operating_point import assert_rule_equivalence, pattern_state, rule_output
@@ -59,8 +62,8 @@ def require_test_allowed(backbone: str) -> None:
 
 
 def outer_value(outer):
-    """Isi kolom 'outer': bilangan untuk outer fold, 'full' untuk final model."""
-    return outer if outer == FULL else int(outer)
+    """Isi kolom 'outer': bilangan untuk outer fold, 'full' untuk final model, 'sep' untuk test set terpisah."""
+    return outer if outer in (FULL, SEP) else int(outer)
 
 
 def frame(outer, pids, run, pat, y, out, rule="none", value=np.nan) -> pd.DataFrame:
@@ -132,11 +135,18 @@ def main(argv=None):
     elif args.split_set == "final_inner":
         chosen = {FULL: None}
         jobs = [(FULL, run) for run in CV_RUNS]
+    elif args.split_set == "sep_inner":
+        chosen = {SEP: None}
+        jobs = [(SEP, run) for run in CV_RUNS]
+    elif args.split_set == "sep_refit":
+        require_test_allowed(args.backbone)
+        chosen = {SEP: require_operating_points(args.backbone, SEP)["chosen"]}
+        jobs = [(SEP, FINAL_RUN)]
     elif args.split_set == "inner":
         chosen = {o: None for o in OUTER_FOLDS}
         jobs = [(o, run) for o in OUTER_FOLDS for run in CV_RUNS]
     else:
-        raise SystemExit(f"set {args.split_set} dibuat oleh src.eval.holdout_check, bukan modul ini")
+        raise SystemExit(f"set {args.split_set} dibuat oleh src.eval.holdout_check atau src.eval.separate_test")
 
     bank = FeatureBank(args.backbone, get_device())
     splits = load_splits()

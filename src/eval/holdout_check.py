@@ -152,12 +152,13 @@ def val_scores(bank: FeatureBank, models: dict, tr: torch.Tensor, ev: torch.Tens
 
 
 @torch.no_grad()
-def predict_frames(bank: FeatureBank, models: dict, pids: list, candidate: int, chosen: dict, frames, fams=FAMILIES):
+def predict_frames(bank: FeatureBank, models: dict, pids: list, candidate, chosen: dict, frames, fams=FAMILIES,
+                   run: str = RUN):
     """Prediksi 15 pola dengan format yang sama dengan src.eval.predict (kolom outer = nomor kandidat)."""
     ev = bank.index(pids)
     h, center, y = bank.h()[ev], bank.center[ev], bank.y[ev].cpu().numpy()
     n = len(pids)
-    F = lambda pat, out, rule="none", value=np.nan: frame(candidate, pids, RUN, pat, y, out, rule, value)  # noqa: E731
+    F = lambda pat, out, rule="none", value=np.nan: frame(candidate, pids, run, pat, y, out, rule, value)  # noqa: E731
     for fam in fams:
         method = models[fam]
         if fam == "proposed":

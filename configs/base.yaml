@@ -136,6 +136,13 @@ eval:
 # Pemeriksaan train/val/test (16 Nov 2026, arahan pembimbing), pendukung final model. Satu split stratified di
 # awal (seed split). Kandidat = konfigurasi terpilih kelima outer fold; setiap kandidat dilatih di train, dipilih
 # di val (selection), lalu kandidat terpilih tiap metode dievaluasi SATU kali di test.
+# Pemeriksaan test set terpisah (src.eval.separate_test, arahan pembimbing 1 Des 2026): final model dilatih
+# di train holdout dengan early stopping pada val holdout. Nilai tiap epoch = rata-rata `window` epoch terakhir
+# (hanya epoch yang sudah dilatih); window 1 = early stopping biasa pada validation loss mentah.
+early_stopping:
+  patience: 10
+  window: 5
+
 holdout_check:
   test_size: 0.20          # dari seluruh pasien
   val_size: 0.20           # dari sisa sesudah test, jadi 16% seluruh pasien

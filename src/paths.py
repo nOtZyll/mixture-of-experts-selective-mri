@@ -7,12 +7,15 @@ Prediksi disimpan per set:
   final_inner   prediksi out-of-fold 5-fold CV seluruh data (run cv0..cv4 final model), dasar pemilihan final model
   holdout_val   pemeriksaan train/val/test: seluruh kandidat pada validation set
   holdout_test  pemeriksaan train/val/test: kandidat terpilih tiap metode pada test set
+  sep_inner     test set terpisah: prediksi out-of-fold 5-fold CV pada 396 pasien (dasar nilai operasional)
+  sep_refit     test set terpisah: model refit 396 pasien dengan jumlah epoch tetap, pada 99 pasien test
+  sep_test      test set terpisah: final model early stopping (train 316, val 80), pada 99 pasien test
 """
 from pathlib import Path
 
-from src.config import CFG, FULL, ROOT
+from src.config import CFG, FULL, ROOT, SEP
 
-PRED_SETS = ("inner", "test", "final_inner", "holdout_val", "holdout_test")
+PRED_SETS = ("inner", "test", "final_inner", "holdout_val", "holdout_test", "sep_inner", "sep_refit", "sep_test")
 HOLDOUT = "holdout"
 
 
@@ -21,11 +24,13 @@ def _p(key: str) -> Path:
 
 
 def outer_name(outer) -> str:
-    return FULL if outer == FULL else f"outer{int(outer)}"
+    return outer if outer in (FULL, SEP) else f"outer{int(outer)}"
 
 
 def inner_set(outer) -> str:
     """Set prediksi out-of-fold yang menjadi dasar pemilihan outer fold ini."""
+    if outer == SEP:
+        return "sep_inner"
     return "final_inner" if outer == FULL else "inner"
 
 
@@ -134,6 +139,11 @@ def final_model_json(backbone: str) -> Path:
 def holdout_ckpt_dir(backbone: str, candidate: int) -> Path:
     """Pemeriksaan train/val/test: model kandidat dari konfigurasi outer fold `candidate`."""
     return outputs() / "checkpoints" / backbone / HOLDOUT / f"candidate{int(candidate)}"
+
+
+def sep_es_dir(backbone: str) -> Path:
+    """Test set terpisah: final model early stopping (expert, model Tahap 3, kurva early stopping)."""
+    return outputs() / "checkpoints" / backbone / SEP / "early_stopping"
 
 
 def predictions_root() -> Path:
