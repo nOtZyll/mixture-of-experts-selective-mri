@@ -23,6 +23,7 @@ import argparse
 import sys
 
 import numpy as np
+from matplotlib.ticker import MaxNLocator
 from matplotlib.figure import Figure
 
 from src import paths
@@ -100,9 +101,9 @@ def stage2_figure(backbone: str, outer, data: dict, out) -> None:
             ev = _pooled(d["eval"], sizes)
             for c in d["eval"]:
                 ax.plot(x, c, color=MOD_COLOR[m], alpha=0.18, lw=0.6)
-            ax.plot(x, tr, color=INK2, lw=1.1, label=it("Training") + " (rata-rata 5 " + it("fold") + ")")
-            ax.plot(x, ev, color=MOD_COLOR[m], lw=1.1, label=it("Inner fold") + " penilaian (gabungan)")
-            ax.plot(x, smooth(ev), color=INK, lw=0.9, ls="--", label="Dihaluskan (rata-rata bergerak 5)")
+            ax.plot(x, tr, color=INK2, lw=1.1, label=it("Training loss") + " (rata-rata 5 " + it("fold") + ")")
+            ax.plot(x, ev, color=MOD_COLOR[m], lw=1.1, label=it("Validation loss") + " (gabungan 5 " + it("fold") + ")")
+            ax.plot(x, smooth(ev), color=INK, lw=0.9, ls="--", label="Rata-rata 5 " + it("epoch"))
             e = d["epochs"]
             ax.axvline(e, color=PALETTE[7], lw=0.8, ls=":")
             ax.text(e, 0.96, " " + it("Epoch") + f" {e}", transform=ax.get_xaxis_transform(), fontsize=8,
@@ -117,6 +118,44 @@ def stage2_figure(backbone: str, outer, data: dict, out) -> None:
         fig.legend(h, l, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.01), fontsize=7.5, columnspacing=1.0)
         fig.tight_layout(rect=(0, 0.06, 1, 1), h_pad=0.6, w_pad=0.8)
         fig.savefig(out / f"training_curves_stage2_{outer}.png", dpi=NASKAH_DPI, bbox_inches="tight", pad_inches=0.03)
+
+
+def stage2_expert_figures(backbone: str, outer, data: dict, out) -> list:
+    """Kurva loss Tahap 2, satu gambar per expert (arahan pembimbing 1 Des 2026), gaya naskah.
+    Garis tipis = validation loss setiap inner fold; garis titik = epoch terpilih."""
+    sizes = data["sizes"]
+    saved = []
+    for m in MODALITIES:
+        d = data["modalities"][m]
+        x = np.arange(1, len(d["train"][0]) + 1)
+        tr = np.mean(d["train"], 0)
+        ev = _pooled(d["eval"], sizes)
+        e = d["epochs"]
+        with naskah():
+            fig = Figure(figsize=(NASKAH_W, 2.55))
+            ax = fig.subplots()
+            for j, c in enumerate(d["eval"]):
+                ax.plot(x, c, color=MOD_COLOR[m], alpha=0.22, lw=0.6,
+                        label=(it("Validation loss") + " setiap " + it("inner fold")) if j == 0 else None)
+            ax.plot(x, tr, color=INK2, lw=1.2, label=it("Training loss") + " (rata-rata 5 " + it("fold") + ")")
+            ax.plot(x, ev, color=MOD_COLOR[m], lw=1.2, label=it("Validation loss") + " (gabungan 5 " + it("fold") + ")")
+            ax.plot(x, smooth(ev), color=INK, lw=1.0, ls="--", label="Rata-rata 5 " + it("epoch"))
+            ax.axvline(e, color=PALETTE[7], lw=0.9, ls=":")
+            ax.text(e, 0.97, " " + it("Epoch") + f" {e}", transform=ax.get_xaxis_transform(), fontsize=8,
+                    color=PALETTE[7], va="top")
+            ax.set_xlim(0, len(x) + 1)
+            ax.set_ylim(bottom=0)
+            ax.yaxis.set_major_locator(MaxNLocator(nbins=6, steps=[1, 2, 5, 10]))   # tick 0,2 / 0,5 bukan 0,25
+            ax.set_xlabel(it("Epoch"))
+            ax.set_ylabel(it("Weighted cross-entropy"))
+            sumbu_koma(ax, "y", 1)
+            ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=7.5, handlelength=1.6,
+                      borderaxespad=0.0)
+            fig.tight_layout(pad=0.3)
+            path = out / f"training_curves_stage2_{outer}_{m}.png"
+            fig.savefig(path, dpi=NASKAH_DPI, bbox_inches="tight", pad_inches=0.03)
+            saved.append(path)
+    return saved
 
 
 def stage3_data(backbone: str, outer) -> dict:
@@ -152,7 +191,7 @@ def stage3_figure(backbone: str, outer, data: dict, out) -> None:
             ax.plot(xs, d["smoothed"], color=col, lw=0.9, ls="--", label=it("Objective") + " pemilihan " + it("epoch"))
             xr = np.arange(1, len(d["cv_train"]) + 1)
             ax.plot(xr, d["cv_train"], color=INK2, lw=1.1, label=it("Loss training") + " (rata-rata 5 " + it("fold") + ")")
-            ax.plot(xr, d["cv_val"], color=col, lw=1.1, label=it("Loss") + " penilaian (rata-rata 5 " + it("fold") + ")")
+            ax.plot(xr, d["cv_val"], color=col, lw=1.1, label=it("Validation loss") + " (rata-rata 5 " + it("fold") + ")")
             ax.plot(np.arange(1, len(d["final_train"]) + 1), d["final_train"], color=INK2, lw=0.8, ls=":",
                     label=it("Loss training") + " model akhir")
             ax.axvline(d["epochs"], color=PALETTE[7], lw=0.8, ls=":")
@@ -175,13 +214,19 @@ def main(argv=None):
     ap.add_argument("--backbone", required=True, choices=BACKBONES)
     ap.add_argument("--outer", default="full")
     ap.add_argument("--recompute", action="store_true", help="ulang run Tahap 2 walaupun JSON sudah ada")
+    ap.add_argument("--stage2-only", action="store_true", help="hanya gambar Tahap 2 (dari JSON kurva)")
     args = ap.parse_args(argv)
     outer = parse_outer(args.outer)
     out = paths.figures_dir(args.backbone)
     out.mkdir(parents=True, exist_ok=True)
-    stage2_figure(args.backbone, outer, stage2_curves(args.backbone, outer, args.recompute), out)
+    curves = stage2_curves(args.backbone, outer, args.recompute)
+    stage2_figure(args.backbone, outer, curves, out)
+    stage2_expert_figures(args.backbone, outer, curves, out)
+    print(f"tersimpan: {out}/training_curves_stage2_{outer}.png, training_curves_stage2_{outer}_<modalitas>.png")
+    if args.stage2_only:
+        return 0
     stage3_figure(args.backbone, outer, stage3_data(args.backbone, outer), out)
-    print(f"tersimpan: {out}/training_curves_stage2_{outer}.png, training_curves_stage3_{outer}.png")
+    print(f"tersimpan: {out}/training_curves_stage3_{outer}.png")
     return 0
 
 
