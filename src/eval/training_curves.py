@@ -100,12 +100,12 @@ def stage2_figure(backbone: str, outer, data: dict, out) -> None:
             ev = _pooled(d["eval"], sizes)
             for c in d["eval"]:
                 ax.plot(x, c, color=MOD_COLOR[m], alpha=0.18, lw=0.6)
-            ax.plot(x, tr, color=INK2, lw=1.1, label=it("training") + " (rata-rata 5 " + it("fold") + ")")
-            ax.plot(x, ev, color=MOD_COLOR[m], lw=1.1, label=it("inner fold") + " penilaian (gabungan)")
-            ax.plot(x, smooth(ev), color=INK, lw=0.9, ls="--", label="dihaluskan (rata-rata bergerak 5)")
+            ax.plot(x, tr, color=INK2, lw=1.1, label=it("Training") + " (rata-rata 5 " + it("fold") + ")")
+            ax.plot(x, ev, color=MOD_COLOR[m], lw=1.1, label=it("Inner fold") + " penilaian (gabungan)")
+            ax.plot(x, smooth(ev), color=INK, lw=0.9, ls="--", label="Dihaluskan (rata-rata bergerak 5)")
             e = d["epochs"]
             ax.axvline(e, color=PALETTE[7], lw=0.8, ls=":")
-            ax.text(e, 0.96, " " + it("epoch") + f" {e}", transform=ax.get_xaxis_transform(), fontsize=8,
+            ax.text(e, 0.96, " " + it("Epoch") + f" {e}", transform=ax.get_xaxis_transform(), fontsize=8,
                     color=PALETTE[7], va="top")
             ax.set_title(f"({'abcd'[k]}) " + it("Expert") + f" {m}", loc="left", fontsize=9)
             sumbu_koma(ax, "y", 1)
@@ -149,12 +149,12 @@ def stage3_figure(backbone: str, outer, data: dict, out) -> None:
         for k, (ax, (name, d)) in enumerate(zip(axes, data.items())):
             col = METHOD_COLOR.get(name, PALETTE[0])
             xs = np.arange(1, len(d["smoothed"]) + 1)
-            ax.plot(xs, d["smoothed"], color=col, lw=0.9, ls="--", label=it("objective") + " pemilihan " + it("epoch"))
+            ax.plot(xs, d["smoothed"], color=col, lw=0.9, ls="--", label=it("Objective") + " pemilihan " + it("epoch"))
             xr = np.arange(1, len(d["cv_train"]) + 1)
-            ax.plot(xr, d["cv_train"], color=INK2, lw=1.1, label=it("loss training") + " (rata-rata 5 " + it("fold") + ")")
-            ax.plot(xr, d["cv_val"], color=col, lw=1.1, label=it("loss") + " penilaian (rata-rata 5 " + it("fold") + ")")
+            ax.plot(xr, d["cv_train"], color=INK2, lw=1.1, label=it("Loss training") + " (rata-rata 5 " + it("fold") + ")")
+            ax.plot(xr, d["cv_val"], color=col, lw=1.1, label=it("Loss") + " penilaian (rata-rata 5 " + it("fold") + ")")
             ax.plot(np.arange(1, len(d["final_train"]) + 1), d["final_train"], color=INK2, lw=0.8, ls=":",
-                    label=it("loss training") + " model akhir")
+                    label=it("Loss training") + " model akhir")
             ax.axvline(d["epochs"], color=PALETTE[7], lw=0.8, ls=":")
             nama = METHOD_LABEL.get(name, name) + (" (terpilih)" if name == sel else "")
             ax.set_title(f"({'abcde'[k]}) " + nama, loc="left", fontsize=8.5)

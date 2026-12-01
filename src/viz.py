@@ -139,8 +139,10 @@ def pattern_label(p: str) -> str:
 
 # ---------------------------------------------------------------------------------------------------------------
 # Gaya gambar naskah skripsi (Bab IV). Seluruh gambar naskah dibuat selebar area teks (5,5 inci) sehingga ukuran
-# huruf pada naskah sama dengan ukuran di sini (8,5-9,5 pt), latar putih, huruf serif seperti isi naskah, koma
-# desimal, istilah Inggris miring (mathtext), dan tanpa judul di dalam gambar (judul ada pada keterangan gambar).
+# huruf pada naskah sama dengan ukuran di sini (8,5-9,5 pt), latar putih, koma
+# desimal, istilah Inggris miring (mathtext), huruf Arial dengan huruf pertama setiap label kapital (pilihan penulis
+# 1 Des 2026), dan tanpa judul di dalam
+# gambar (judul ada pada keterangan gambar).
 # ---------------------------------------------------------------------------------------------------------------
 from contextlib import contextmanager  # noqa: E402
 
@@ -149,9 +151,9 @@ from matplotlib.ticker import FuncFormatter  # noqa: E402
 NASKAH_W = 5.5          # inci, lebar area teks naskah
 NASKAH_DPI = 300
 NASKAH_RC = {
-    "font.family": "serif", "font.serif": ["Times New Roman", "DejaVu Serif"],
-    "mathtext.fontset": "custom", "mathtext.rm": "Times New Roman", "mathtext.it": "Times New Roman:italic",
-    "mathtext.bf": "Times New Roman:bold",
+    "font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
+    "mathtext.fontset": "custom", "mathtext.rm": "Arial", "mathtext.it": "Arial:italic",
+    "mathtext.bf": "Arial:bold",
     "font.size": 9, "axes.labelsize": 9.5, "axes.titlesize": 9.5, "xtick.labelsize": 8.5, "ytick.labelsize": 8.5,
     "legend.fontsize": 8.5, "legend.frameon": False,
     "figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
@@ -160,7 +162,7 @@ NASKAH_RC = {
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
     "axes.linewidth": 0.8, "lines.linewidth": 1.5, "lines.markersize": 4, "axes.unicode_minus": True,
 }
-CLASS_LABEL_NASKAH = {0: "derajat 2–3", 1: "derajat 4"}
+CLASS_LABEL_NASKAH = {0: "Derajat 2–3", 1: "Derajat 4"}
 
 
 @contextmanager

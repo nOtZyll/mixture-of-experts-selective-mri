@@ -54,9 +54,9 @@ def a1_class_distribution():
     with naskah():
         fig = Figure(figsize=(W, 2.1))
         ax1, ax2 = fig.subplots(1, 2, gridspec_kw={"width_ratios": [1.25, 1]})
-        for ax, lab, val, col in ((ax1, [f"derajat {d}" for d in ("2", "3", "4")], [g["2"], g["3"], g["4"]],
+        for ax, lab, val, col in ((ax1, [f"Derajat {d}" for d in ("2", "3", "4")], [g["2"], g["3"], g["4"]],
                                    [viz.CLASS_COLOR[0], viz.CLASS_COLOR[0], viz.CLASS_COLOR[1]]),
-                                  (ax2, ["derajat 2–3", "derajat 4"], [k["0"], k["1"]],
+                                  (ax2, ["Derajat 2–3", "Derajat 4"], [k["0"], k["1"]],
                                    [viz.CLASS_COLOR[0], viz.CLASS_COLOR[1]])):
             b = ax.bar(lab, val, color=col, width=0.6)
             for r, v in zip(b, val):
@@ -78,8 +78,8 @@ def b6_intensity_nonuniformity():
         fig = Figure(figsize=(W, 2.4))
         ax = fig.subplots()
         pos = np.arange(len(MODALITIES))
-        for k, (ver, col, lab) in enumerate((("mentah", "#b7d3f6", "citra mentah"),
-                                             ("bias", PALETTE[0], "terkoreksi " + it("bias field")))):
+        for k, (ver, col, lab) in enumerate((("mentah", "#b7d3f6", "Citra mentah"),
+                                             ("bias", PALETTE[0], "Terkoreksi " + it("bias field")))):
             data = [wide.xs(m, level="modality")[ver].values for m in MODALITIES]
             bp = ax.boxplot(data, positions=pos + (k - 0.5) * 0.34, widths=0.28, patch_artist=True,
                             showfliers=False, medianprops={"color": INK, "linewidth": 1})
@@ -100,7 +100,7 @@ def b6_normalization_example(pid, mod, z, raw, bias, normed, mask):
     with naskah():
         fig = Figure(figsize=(W, 2.05))
         axes = fig.subplots(1, 3)
-        judul = ("(a) citra mentah", "(b) terkoreksi " + it("bias field"), "(c) " + it("clipping") + " dan " + it("Z-Score"))
+        judul = ("(a) Citra mentah", "(b) Terkoreksi " + it("bias field"), "(c) " + it("Clipping") + " dan " + it("Z-Score"))
         for ax, img, t in zip(axes, (raw, bias, normed), judul):
             viz.show_slice(ax, np.where(mask, img, 0)[:, :, z], "", robust=True)
             ax.set_title(t, fontsize=9)
@@ -119,10 +119,10 @@ def c8_tumor_position():
         for i, (r, nama) in enumerate((("lesi", "area abnormal"), ("core", "inti tumor"))):
             ax = axes[i]
             off = (P[f"{r}_z_centroid"] - P["z_c"]).dropna()
-            ax.axvspan(lo, hi, color="#999999", alpha=0.15, lw=0, label=f"rentang {n_a} " + it("anchor"))
+            ax.axvspan(lo, hi, color="#999999", alpha=0.15, lw=0, label=f"Rentang {n_a} " + it("anchor"))
             ax.hist(off, bins=40, color=PALETTE[i])
             ax.axvline(0, color=INK, lw=0.8)
-            ax.axvline(off.median(), color=INK, ls="--", lw=0.8, label="median")
+            ax.axvline(off.median(), color=INK, ls="--", lw=0.8, label="Median")
             ax.set_xlabel(f"Pusat {nama} − " + it("slice") + " pusat (" + it("slice") + ")")
             _panel(ax, "ab"[i])
         axes[0].set_ylabel("Jumlah pasien")
@@ -150,7 +150,7 @@ def c9_anchor_coverage():
         for k, (ax, (col, lab)) in enumerate(zip(axes, judul)):
             for j, s in enumerate((2, 3, 4)):
                 d = summ[(summ["region"] == "core") & (summ["step"] == s)]
-                ax.plot(d["n_anchors"], d[col], marker="o", markersize=3, color=PALETTE[j], label=f"jarak {s} " + it("slice"))
+                ax.plot(d["n_anchors"], d[col], marker="o", markersize=3, color=PALETTE[j], label=f"Jarak {s} " + it("slice"))
             ax.axvline(16, color="#999999", ls=":", lw=0.8)
             ax.axvline(CFG["preprocess"]["n_anchors"], color=INK, ls="--", lw=0.8)
             ax.set_title(f"({'abcd'[k]}) " + lab, loc="left", fontsize=9)
@@ -173,8 +173,8 @@ def performance_vs_experts(backbone):
     with naskah():
         fig = Figure(figsize=(W, 2.9))
         axes = fig.subplots(1, 2, sharey=True)
-        for i, (ax, (judul, d)) in enumerate(zip(axes, (("kondisi lengkap", tabs["full"]),
-                                                       ("rata-rata 15 pola", tabs["mean15"])))):
+        for i, (ax, (judul, d)) in enumerate(zip(axes, (("Kondisi lengkap", tabs["full"]),
+                                                       ("Rata-rata 15 pola", tabs["mean15"])))):
             for _, r in d[d["label"].isin(MAIN)].set_index("label").loc[[l for l in MAIN if l in set(d["label"])]].reset_index().iterrows():
                 ax.errorbar(r["mean_experts"], r["auc"], yerr=[[r["auc"] - r["auc_low"]], [r["auc_high"] - r["auc"]]],
                             fmt="o", markersize=5, capsize=2, lw=1, color=METHOD_COLOR[r["label"]],
@@ -238,19 +238,19 @@ def noninferiority(backbone):
             ylab.append(f"{RULE_LABEL_NASKAH[r['rule']]} vs {ML[r['comparator']]}")
         n_full = int((boot["condition"] == "full").sum())
         ax.axhline(n_full - 0.5, color=INK2, lw=0.8)
-        ax.text(1.0, n_full / 2 - 0.5, "kondisi\nlengkap", transform=ax.get_yaxis_transform(), ha="left",
+        ax.text(1.0, n_full / 2 - 0.5, "Kondisi\nlengkap", transform=ax.get_yaxis_transform(), ha="left",
                 va="center", fontsize=8)
-        ax.text(1.0, n_full + (len(boot) - n_full) / 2 - 0.5, "rata-rata\n15 pola", transform=ax.get_yaxis_transform(),
+        ax.text(1.0, n_full + (len(boot) - n_full) / 2 - 0.5, "Rata-rata\n15 pola", transform=ax.get_yaxis_transform(),
                 ha="left", va="center", fontsize=8)
         ax.set_yticks(range(len(boot)), ylab, fontsize=7.5); ax.invert_yaxis()
         ax.axvline(0, color=INK2, lw=0.8)
         ax.axvline(-margin, color=PALETTE[7], ls="--", lw=0.9)
-        ax.text(-margin, -1.1, " " + it("margin") + f" −{koma(margin, 2)}", color=PALETTE[7], fontsize=8, va="bottom")
-        ax.set_xlabel("Selisih AUC terhadap pembanding (" + it("confidence interval") + " 95% " + it("bootstrap") + ")")
+        ax.text(-margin, -1.1, " " + it("Margin") + f" −{koma(margin, 2)}", color=PALETTE[7], fontsize=8, va="bottom")
+        ax.set_xlabel("Selisih AUC terhadap pembanding (" + it("confidence interval") + " 95%)")
         sumbu_koma(ax, "x", 2)
         ax.grid(axis="y", visible=False)
-        ax.scatter([], [], s=22, color=INK2, label=it("non-inferior"))
-        ax.scatter([], [], s=22, color="white", edgecolor=INK2, label="tidak " + it("non-inferior"))
+        ax.scatter([], [], s=22, color=INK2, label=it("Non-inferior"))
+        ax.scatter([], [], s=22, color="white", edgecolor=INK2, label="Tidak " + it("non-inferior"))
         ax.legend(loc="lower left", fontsize=7.5)
         fig.tight_layout()
         return _save(fig, "noninferiority", backbone)
@@ -273,11 +273,11 @@ def noninferiority_by_pattern(backbone):
             ax.hlines(yy, d["ci_low"], d["ci_high"], color=col, lw=1.3)
             below = d["ci_high"].to_numpy() < 0
             ax.scatter(d["delta_auc"], yy, s=16, color=np.where(below, col, "white").tolist(), edgecolor=col,
-                       lw=1, zorder=5, label="vs " + ML[m])
+                       lw=1, zorder=5, label="Terhadap " + ML[m])
         n_no = sum(p[T1C_I] == "0" for p in pats)
         ax.axhline(n_no - 0.5, color=INK2, lw=0.8)
-        ax.text(1.0, n_no / 2 - 0.5, "tanpa\nT1c", transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=8)
-        ax.text(1.0, n_no + (len(pats) - n_no) / 2 - 0.5, "dengan\nT1c", transform=ax.get_yaxis_transform(),
+        ax.text(1.0, n_no / 2 - 0.5, "Tanpa\nT1c", transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=8)
+        ax.text(1.0, n_no + (len(pats) - n_no) / 2 - 0.5, "Dengan\nT1c", transform=ax.get_yaxis_transform(),
                 ha="left", va="center", fontsize=8)
         ax.set_yticks(range(len(pats)), [pattern_label(p) for p in pats], fontsize=8); ax.invert_yaxis()
         ax.axvline(0, color=INK2, lw=0.8)
@@ -285,7 +285,7 @@ def noninferiority_by_pattern(backbone):
         ax.set_xlabel("Selisih AUC Top-p terhadap pembanding (" + it("confidence interval") + " 95%)")
         sumbu_koma(ax, "x", 2)
         ax.grid(axis="y", visible=False)
-        ax.scatter([], [], s=16, color=INK2, label=it("confidence interval") + " seluruhnya di bawah nol")
+        ax.scatter([], [], s=16, color=INK2, label=it("Confidence interval") + " seluruhnya di bawah nol")
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, fontsize=7.5)
         fig.tight_layout()
         return _save(fig, "noninferiority_by_pattern", backbone)

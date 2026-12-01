@@ -71,7 +71,7 @@ def curve_cv(backbone, out):
             ax.axhline(ref, color=INK2, lw=0.8, ls="--")
             ax.axhline(ref - op["margin"], color=INK2, lw=0.8, ls=":")
             konf = it(op["config"].replace("proposed_", ""))
-            ax.set_title(f"({'abcde'[k]}) " + it("outer fold") + f" {int(op['outer']) + 1}, {konf}", loc="left", fontsize=8.5)
+            ax.set_title(f"({'abcde'[k]}) " + it("Outer fold") + f" {int(op['outer']) + 1}, {konf}", loc="left", fontsize=8.5)
             ax.set_xlabel("Rata-rata jumlah " + it("expert"), fontsize=8.5)
             ax.yaxis.set_major_locator(MaxNLocator(nbins=4, steps=[1, 2, 5, 10]))
             sumbu_koma(ax, "x", 1); sumbu_koma(ax, "y", 3)
@@ -80,7 +80,7 @@ def curve_cv(backbone, out):
         axes[3].set_ylabel("AUC " + it("inner fold"), fontsize=8.5)
         h, l = axes[0].get_legend_handles_labels()
         h += [axes[0].plot([], [], color=INK2, lw=0.8, ls="--")[0], axes[0].plot([], [], color=INK2, lw=0.8, ls=":")[0]]
-        l += ["AUC acuan", "acuan − " + koma(ops[0]["margin"], 2)]
+        l += ["AUC acuan", "Acuan − " + koma(ops[0]["margin"], 2)]
         fig.legend(h, l, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.01), fontsize=7.5, columnspacing=1.0)
         fig.tight_layout(rect=(0, 0.07, 1, 1), h_pad=0.8, w_pad=0.6)
         fig.savefig(out / "curve_cv.png", dpi=NASKAH_DPI, bbox_inches="tight", pad_inches=0.03)
@@ -98,7 +98,7 @@ def curve_test(backbone, out):
     with naskah():
         fig = Figure(figsize=(NASKAH_W, 2.6))
         axes = fig.subplots(1, 2)
-        for k, (ax, cond, judul) in enumerate(zip(axes, ("full", "mean15"), ("kondisi lengkap", "rata-rata 15 pola"))):
+        for k, (ax, cond, judul) in enumerate(zip(axes, ("full", "mean15"), ("Kondisi lengkap", "Rata-rata 15 pola"))):
             for rule in RULE_COLOR:
                 d = df[(df["condition"] == cond) & (df["rule"] == rule)].sort_values("mean_experts")
                 op = perf[cond].loc[f"proposed_{rule}"]

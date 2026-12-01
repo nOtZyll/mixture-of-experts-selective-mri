@@ -194,7 +194,7 @@ def save_visual(pid, out_png):
             axes[i, 0].text(-0.08, 0.5, mod, transform=axes[i, 0].transAxes, ha="right", va="center", fontsize=8.5)
         for j, a in enumerate(cols):
             axes[0, j].set_title(f"z = {int(anchors[a])}", fontsize=8)
-        axes[0, -1].set_title(it("slice") + f" pusat\nz = {int(d['z_c'])}", fontsize=8)
+        axes[0, -1].set_title(it("Slice") + f" pusat\nz = {int(d['z_c'])}", fontsize=8)
         for ax in axes.ravel():
             ax.axis("off")
         fig.tight_layout(w_pad=0.2, h_pad=0.2)
