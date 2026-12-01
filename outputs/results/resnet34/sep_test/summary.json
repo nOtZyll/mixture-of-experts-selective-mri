@@ -1,0 +1,51 @@
+{
+  "created": "2026-12-01T21:08:36",
+  "backbone": "resnet34",
+  "n": {
+    "train": 316,
+    "val": 80,
+    "test": 99
+  },
+  "selected": "proposed_entropy",
+  "L_cv": {
+    "proposed_entropy": 0.4846763648559348,
+    "proposed_curriculum": 0.4855191546237025
+  },
+  "operating_points": {
+    "top_p": 0.55,
+    "top_k": 2,
+    "threshold": 0.35
+  },
+  "cv_epochs_stage2": {
+    "T1": 29,
+    "T1c": 31,
+    "T2": 54,
+    "FLAIR": 29
+  },
+  "es_epochs_stage2": {
+    "T1": 33,
+    "T1c": 42,
+    "T2": 43,
+    "FLAIR": 45
+  },
+  "es_stopped_stage2": {
+    "T1": 43,
+    "T1c": 52,
+    "T2": 53,
+    "FLAIR": 55
+  },
+  "es_epochs_stage3": {
+    "proposed": 60,
+    "post_expert_gating": 18,
+    "concat_fusion": 36,
+    "static_weight_gating": 60
+  },
+  "es_stopped_stage3": {
+    "proposed": 60,
+    "post_expert_gating": 28,
+    "concat_fusion": 46,
+    "static_weight_gating": 60
+  },
+  "patience": 10,
+  "window": 5
+}

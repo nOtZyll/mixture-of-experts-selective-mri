@@ -1,0 +1,51 @@
+{
+  "created": "2026-12-01T19:52:37",
+  "backbone": "dinov2_vitb14",
+  "n": {
+    "train": 316,
+    "val": 80,
+    "test": 99
+  },
+  "selected": "proposed_entropy",
+  "L_cv": {
+    "proposed_entropy": 0.46071783885309603,
+    "proposed_curriculum": 0.46177718702189435
+  },
+  "operating_points": {
+    "top_p": 0.05,
+    "top_k": 1,
+    "threshold": 0.5
+  },
+  "cv_epochs_stage2": {
+    "T1": 10,
+    "T1c": 18,
+    "T2": 18,
+    "FLAIR": 8
+  },
+  "es_epochs_stage2": {
+    "T1": 11,
+    "T1c": 18,
+    "T2": 27,
+    "FLAIR": 27
+  },
+  "es_stopped_stage2": {
+    "T1": 21,
+    "T1c": 28,
+    "T2": 37,
+    "FLAIR": 37
+  },
+  "es_epochs_stage3": {
+    "proposed": 25,
+    "post_expert_gating": 18,
+    "concat_fusion": 14,
+    "static_weight_gating": 30
+  },
+  "es_stopped_stage3": {
+    "proposed": 35,
+    "post_expert_gating": 28,
+    "concat_fusion": 24,
+    "static_weight_gating": 40
+  },
+  "patience": 10,
+  "window": 5
+}

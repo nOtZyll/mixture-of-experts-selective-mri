@@ -1,0 +1,232 @@
+
+### test set terpisah: split
+sep: dev 396 (kelas 0: 79) | test 99 (kelas 0: 20) | train 316 (kelas 0: 63) | val 80 (kelas 0: 16)
+   inner eval: 80 (kelas 0: 16), 79 (kelas 0: 15), 79 (kelas 0: 16), 79 (kelas 0: 16), 79 (kelas 0: 16)
+
+### test set terpisah: stage2
+  outersep T1    epoch  10  WCE inner CV 0.5046
+  outersep T1c   epoch  18  WCE inner CV 0.4290
+  outersep T2    epoch  18  WCE inner CV 0.5560
+  outersep FLAIR epoch   8  WCE inner CV 0.5291
+  outersep: expert cv0, cv1, cv2, cv3, cv4, final dengan epoch {'T1': 10, 'T1c': 18, 'T2': 18, 'FLAIR': 8}
+  matriks spesialisasi outersep (396 pasien dev): LULUS  diagonal 0.839, luar 0.702
+              in T1  in T1c  in T2  in FLAIR
+expert T1     0.834   0.738  0.692     0.761
+expert T1c    0.739   0.892  0.679     0.717
+expert T2     0.672   0.762  0.812     0.708
+expert FLAIR  0.743   0.618  0.594     0.819
+
+### test set terpisah: usefulness
+  outersep cv0: NLL kelas sebenarnya  T1 0.608->0.488  T1c 0.360->0.465  T2 0.497->0.560  FLAIR 0.395->0.510   (in-sample -> cross-fit)
+  outersep cv1: NLL kelas sebenarnya  T1 0.371->0.545  T1c 0.247->0.404  T2 0.446->0.503  FLAIR 0.307->0.605   (in-sample -> cross-fit)
+  outersep cv2: NLL kelas sebenarnya  T1 0.339->0.599  T1c 0.372->0.470  T2 0.407->0.443  FLAIR 0.585->0.532   (in-sample -> cross-fit)
+  outersep cv3: NLL kelas sebenarnya  T1 0.479->0.596  T1c 0.291->0.496  T2 0.295->0.593  FLAIR 0.334->0.577   (in-sample -> cross-fit)
+  outersep cv4: NLL kelas sebenarnya  T1 0.464->0.436  T1c 0.304->0.505  T2 0.373->0.463  FLAIR 0.595->0.517   (in-sample -> cross-fit)
+  outersep final: NLL kelas sebenarnya  T1 0.561->0.590  T1c 0.607->0.441  T2 0.627->0.521  FLAIR 0.306->0.640   (in-sample -> cross-fit)
+
+### test set terpisah: tpe
+
+== dinov2_vitb14 / test set terpisah / post_expert_gating ==
+    trial   0 COMPLETE L_cv 0.4744 @ 5 ep  terbaik 0.4744
+    trial   1 COMPLETE L_cv 0.5350 @ 1 ep  terbaik 0.4744
+    trial   2 COMPLETE L_cv 0.4661 @ 8 ep  terbaik 0.4661
+    trial   3 COMPLETE L_cv 0.5699 @ 60 ep  terbaik 0.4661
+    trial   4 COMPLETE L_cv 0.4864 @ 56 ep  terbaik 0.4661
+    trial   5 COMPLETE L_cv 0.4791 @ 4 ep  terbaik 0.4661
+    trial   6 COMPLETE L_cv 0.4789 @ 4 ep  terbaik 0.4661
+    trial   7 COMPLETE L_cv 0.4924 @ 4 ep  terbaik 0.4661
+    trial   8 COMPLETE L_cv 0.4814 @ 1 ep  terbaik 0.4661
+    trial   9 COMPLETE L_cv 0.5484 @ 1 ep  terbaik 0.4661
+    trial  10 COMPLETE L_cv 0.4731 @ 32 ep  terbaik 0.4661
+    trial  11 COMPLETE L_cv 0.4786 @ 35 ep  terbaik 0.4661
+    trial  12 COMPLETE L_cv 0.4592 @ 18 ep  terbaik 0.4592
+    trial  13 COMPLETE L_cv 0.4602 @ 19 ep  terbaik 0.4592
+    trial  14 PRUNED   L_cv 0.4856 @ None ep  terbaik 0.4592
+    trial  15 COMPLETE L_cv 0.4592 @ 17 ep  terbaik 0.4592
+    trial  16 PRUNED   L_cv 0.4865 @ None ep  terbaik 0.4592
+    trial  17 COMPLETE L_cv 0.4734 @ 15 ep  terbaik 0.4592
+    trial  18 COMPLETE L_cv 0.4753 @ 35 ep  terbaik 0.4592
+    trial  19 PRUNED   L_cv 0.5582 @ None ep  terbaik 0.4592
+    trial  20 COMPLETE L_cv 0.4646 @ 8 ep  terbaik 0.4592
+    trial  21 COMPLETE L_cv 0.4599 @ 16 ep  terbaik 0.4592
+    trial  22 COMPLETE L_cv 0.4616 @ 13 ep  terbaik 0.4592
+    trial  23 PRUNED   L_cv 0.4729 @ None ep  terbaik 0.4592
+    trial  24 PRUNED   L_cv 0.5075 @ None ep  terbaik 0.4592
+    trial  25 COMPLETE L_cv 0.4668 @ 6 ep  terbaik 0.4592
+    trial  26 COMPLETE L_cv 0.4602 @ 17 ep  terbaik 0.4592
+    trial  27 COMPLETE L_cv 0.4837 @ 1 ep  terbaik 0.4592
+    trial  28 COMPLETE L_cv 0.4736 @ 35 ep  terbaik 0.4592
+    trial  29 COMPLETE L_cv 0.4654 @ 5 ep  terbaik 0.4592
+    trial  30 COMPLETE L_cv 0.4706 @ 7 ep  terbaik 0.4592
+    trial  31 COMPLETE L_cv 0.4604 @ 18 ep  terbaik 0.4592
+    trial  32 COMPLETE L_cv 0.4605 @ 16 ep  terbaik 0.4592
+    trial  33 COMPLETE L_cv 0.4618 @ 25 ep  terbaik 0.4592
+    trial  34 COMPLETE L_cv 0.4673 @ 11 ep  terbaik 0.4592
+    trial  35 PRUNED   L_cv 0.4771 @ None ep  terbaik 0.4592
+    trial  36 COMPLETE L_cv 0.4654 @ 7 ep  terbaik 0.4592
+    trial  37 COMPLETE L_cv 0.4679 @ 4 ep  terbaik 0.4592
+    trial  38 COMPLETE L_cv 0.5015 @ 1 ep  terbaik 0.4592
+    trial  39 PRUNED   L_cv 0.4762 @ None ep  terbaik 0.4592
+dinov2_vitb14 outersep / post_expert_gating: L_cv terbaik 0.4592 pada 17 epoch  {'lr_head': 0.00034990603827471156, 'lr_router': 0.0001012602880893763, 'weight_decay': 0.0024036921496751887, 'p_gate': 0.2611267869375098}  (selesai 33, prune 7)
+
+== dinov2_vitb14 / test set terpisah / proposed_entropy ==
+    trial   0 COMPLETE L_cv 0.4678 @ 5 ep  terbaik 0.4678
+    trial   1 COMPLETE L_cv 0.5297 @ 1 ep  terbaik 0.4678
+    trial   2 COMPLETE L_cv 0.4785 @ 1 ep  terbaik 0.4678
+    trial   3 COMPLETE L_cv 0.4797 @ 57 ep  terbaik 0.4678
+    trial   4 COMPLETE L_cv 0.4723 @ 4 ep  terbaik 0.4678
+    trial   5 COMPLETE L_cv 0.4775 @ 1 ep  terbaik 0.4678
+    trial   6 COMPLETE L_cv 0.4757 @ 59 ep  terbaik 0.4678
+    trial   7 COMPLETE L_cv 0.4658 @ 6 ep  terbaik 0.4658
+    trial   8 COMPLETE L_cv 0.4642 @ 10 ep  terbaik 0.4642
+    trial   9 COMPLETE L_cv 0.4624 @ 40 ep  terbaik 0.4624
+    trial  10 PRUNED   L_cv 0.5776 @ None ep  terbaik 0.4624
+    trial  11 COMPLETE L_cv 0.4609 @ 30 ep  terbaik 0.4609
+    trial  12 COMPLETE L_cv 0.4616 @ 34 ep  terbaik 0.4609
+    trial  13 COMPLETE L_cv 0.4628 @ 22 ep  terbaik 0.4609
+    trial  14 PRUNED   L_cv 0.4946 @ None ep  terbaik 0.4609
+    trial  15 COMPLETE L_cv 0.4621 @ 22 ep  terbaik 0.4609
+    trial  16 PRUNED   L_cv 0.5067 @ None ep  terbaik 0.4609
+    trial  17 COMPLETE L_cv 0.4632 @ 18 ep  terbaik 0.4609
+    trial  18 PRUNED   L_cv 0.4926 @ None ep  terbaik 0.4609
+    trial  19 COMPLETE L_cv 0.4635 @ 35 ep  terbaik 0.4609
+    trial  20 COMPLETE L_cv 0.4624 @ 10 ep  terbaik 0.4609
+    trial  21 COMPLETE L_cv 0.4614 @ 32 ep  terbaik 0.4609
+    trial  22 COMPLETE L_cv 0.4623 @ 55 ep  terbaik 0.4609
+    trial  23 COMPLETE L_cv 0.4737 @ 59 ep  terbaik 0.4609
+    trial  24 COMPLETE L_cv 0.4621 @ 33 ep  terbaik 0.4609
+    trial  25 PRUNED   L_cv 0.5479 @ None ep  terbaik 0.4609
+    trial  26 COMPLETE L_cv 0.4649 @ 11 ep  terbaik 0.4609
+    trial  27 COMPLETE L_cv 0.4611 @ 16 ep  terbaik 0.4609
+    trial  28 COMPLETE L_cv 0.4625 @ 14 ep  terbaik 0.4609
+    trial  29 COMPLETE L_cv 0.4691 @ 5 ep  terbaik 0.4609
+    trial  30 COMPLETE L_cv 0.4668 @ 6 ep  terbaik 0.4609
+    trial  31 COMPLETE L_cv 0.4615 @ 32 ep  terbaik 0.4609
+    trial  32 COMPLETE L_cv 0.4620 @ 21 ep  terbaik 0.4609
+    trial  33 COMPLETE L_cv 0.4627 @ 56 ep  terbaik 0.4609
+    trial  34 PRUNED   L_cv 0.5068 @ None ep  terbaik 0.4609
+    trial  35 COMPLETE L_cv 0.4607 @ 33 ep  terbaik 0.4607
+    trial  36 COMPLETE L_cv 0.4810 @ 4 ep  terbaik 0.4607
+    trial  37 COMPLETE L_cv 0.4723 @ 59 ep  terbaik 0.4607
+    trial  38 PRUNED   L_cv 0.4688 @ None ep  terbaik 0.4607
+    trial  39 COMPLETE L_cv 0.4658 @ 7 ep  terbaik 0.4607
+dinov2_vitb14 outersep / proposed_entropy: L_cv terbaik 0.4607 pada 33 epoch  {'lr_head': 0.00023494845541276936, 'lr_router': 0.006878019000562255, 'weight_decay': 1.1271283230833192e-05, 'p_gate': 0.39457169710415585, 'beta': 0.0007049323690349361, 'lambda_use': 0.559094468795938, 'tau_use': 0.10810348979827518}  (selesai 33, prune 7)
+
+== dinov2_vitb14 / test set terpisah / proposed_curriculum ==
+    trial   0 COMPLETE L_cv 0.5081 @ 21 ep  terbaik 0.5081
+    trial   1 COMPLETE L_cv 0.5682 @ 29 ep  terbaik 0.5081
+    trial   2 COMPLETE L_cv 0.4633 @ 55 ep  terbaik 0.4633
+    trial   3 COMPLETE L_cv 0.4756 @ 60 ep  terbaik 0.4633
+    trial   4 COMPLETE L_cv 0.5440 @ 32 ep  terbaik 0.4633
+    trial   5 COMPLETE L_cv 0.5277 @ 36 ep  terbaik 0.4633
+    trial   6 COMPLETE L_cv 0.5422 @ 32 ep  terbaik 0.4633
+    trial   7 PRUNED   L_cv 0.5860 @ None ep  terbaik 0.4633
+    trial   8 COMPLETE L_cv 0.5050 @ 21 ep  terbaik 0.4633
+    trial   9 COMPLETE L_cv 0.5543 @ 31 ep  terbaik 0.4633
+    trial  10 COMPLETE L_cv 0.4641 @ 55 ep  terbaik 0.4633
+    trial  11 COMPLETE L_cv 0.4640 @ 56 ep  terbaik 0.4633
+    trial  12 COMPLETE L_cv 0.4636 @ 60 ep  terbaik 0.4633
+    trial  13 PRUNED   L_cv 0.4975 @ None ep  terbaik 0.4633
+    trial  14 COMPLETE L_cv 0.4631 @ 21 ep  terbaik 0.4631
+    trial  15 COMPLETE L_cv 0.4626 @ 21 ep  terbaik 0.4626
+    trial  16 COMPLETE L_cv 0.4625 @ 21 ep  terbaik 0.4625
+    trial  17 COMPLETE L_cv 0.4621 @ 21 ep  terbaik 0.4621
+    trial  18 COMPLETE L_cv 0.4623 @ 21 ep  terbaik 0.4621
+    trial  19 PRUNED   L_cv 0.5195 @ None ep  terbaik 0.4621
+    trial  20 PRUNED   L_cv 0.5043 @ None ep  terbaik 0.4621
+    trial  21 COMPLETE L_cv 0.4643 @ 21 ep  terbaik 0.4621
+    trial  22 COMPLETE L_cv 0.4630 @ 21 ep  terbaik 0.4621
+    trial  23 COMPLETE L_cv 0.4804 @ 21 ep  terbaik 0.4621
+    trial  24 COMPLETE L_cv 0.4646 @ 29 ep  terbaik 0.4621
+    trial  25 PRUNED   L_cv 0.4771 @ None ep  terbaik 0.4621
+    trial  26 COMPLETE L_cv 0.4751 @ 21 ep  terbaik 0.4621
+    trial  27 PRUNED   L_cv 0.5121 @ None ep  terbaik 0.4621
+    trial  28 COMPLETE L_cv 0.4627 @ 40 ep  terbaik 0.4621
+    trial  29 PRUNED   L_cv 0.4661 @ None ep  terbaik 0.4621
+    trial  30 COMPLETE L_cv 0.4669 @ 21 ep  terbaik 0.4621
+    trial  31 COMPLETE L_cv 0.4638 @ 21 ep  terbaik 0.4621
+    trial  32 PRUNED   L_cv 0.5020 @ None ep  terbaik 0.4621
+    trial  33 COMPLETE L_cv 0.4639 @ 21 ep  terbaik 0.4621
+    trial  34 COMPLETE L_cv 0.4629 @ 38 ep  terbaik 0.4621
+    trial  35 COMPLETE L_cv 0.4676 @ 57 ep  terbaik 0.4621
+    trial  36 COMPLETE L_cv 0.4618 @ 21 ep  terbaik 0.4618
+    trial  37 PRUNED   L_cv 0.5061 @ None ep  terbaik 0.4618
+    trial  38 COMPLETE L_cv 0.4814 @ 21 ep  terbaik 0.4618
+    trial  39 COMPLETE L_cv 0.4640 @ 40 ep  terbaik 0.4618
+dinov2_vitb14 outersep / proposed_curriculum: L_cv terbaik 0.4618 pada 21 epoch  {'lr_head': 0.00039833579529936596, 'lr_router': 0.0001398228827273084, 'weight_decay': 4.678284426543911e-06, 'p_gate': 0.2102917438562425, 'lambda_use': 4.81844465494246, 'tau_use': 0.14292682298694476}  (selesai 31, prune 9)
+
+### test set terpisah: stage3
+  outersep post_expert_gating: 17 epoch, run cv0, cv1, cv2, cv3, cv4, final
+  outersep proposed_entropy: 33 epoch, run cv0, cv1, cv2, cv3, cv4, final
+  outersep proposed_curriculum: 21 epoch, run cv0, cv1, cv2, cv3, cv4, final
+  outersep: terpilih proposed_entropy  (proposed_entropy 0.4607, proposed_curriculum 0.4618)
+  outersep concat_fusion: 16 epoch, run cv0, cv1, cv2, cv3, cv4, final
+  outersep static_weight_gating: 30 epoch, run cv0, cv1, cv2, cv3, cv4, final
+
+### test set terpisah: rules
+  outersep cv0
+  outersep cv1
+  outersep cv2
+  outersep cv3
+  outersep cv4
+11 berkas prediksi tersimpan di S:\skripsi-fazil\outputs\predictions\dinov2_vitb14\sep_inner
+dinov2_vitb14 outersep (proposed_entropy) top_p     = 0.05   AUC_cv 0.859 (acuan 0.869)  E|S| 1.00
+dinov2_vitb14 outersep (proposed_entropy) top_k     = 1      AUC_cv 0.859 (acuan 0.869)  E|S| 1.00
+dinov2_vitb14 outersep (proposed_entropy) threshold = 0.5    AUC_cv 0.859 (acuan 0.869)  E|S| 1.00
+  adaptivitas router: SD bobot dalam run 0.001, pasien beralih modalitas 0.0%, Spearman out-of-fold -0.02; Top-1 lengkap 0.895 vs T1c tetap 0.895 (+0.000 [+0.000, +0.000])
+  PERINGATAN: bobot router hampir konstan antarpasien (tidak adaptif).
+
+### test set terpisah: es
+final model early stopping: train 316, val 80 pasien (patience 10, rata-rata 5 epoch terakhir)
+  expert T1    berhenti di epoch  21, terpilih epoch  11  validation loss 0.4931
+  expert T1c   berhenti di epoch  28, terpilih epoch  18  validation loss 0.4736
+  expert T2    berhenti di epoch  37, terpilih epoch  27  validation loss 0.5252
+  expert FLAIR berhenti di epoch  37, terpilih epoch  27  validation loss 0.4166
+  proposed               (proposed_entropy) berhenti di epoch  35, terpilih epoch  25  validation loss 0.4247
+  post_expert_gating     (post_expert_gating) berhenti di epoch  28, terpilih epoch  18  validation loss 0.4391
+  concat_fusion          (concat_fusion) berhenti di epoch  24, terpilih epoch  14  validation loss 0.4471
+  static_weight_gating   (static_weight_gating) berhenti di epoch  40, terpilih epoch  30  validation loss 0.4258
+
+### test set terpisah: test
+  outersep final
+11 berkas prediksi tersimpan di S:\skripsi-fazil\outputs\predictions\dinov2_vitb14\sep_refit
+
+== sep_test: non-inferiority Top-p ==
+          comparator condition  delta_auc  ci_low  ci_high  non_inferior
+       concat_fusion      full    -0.0209 -0.0684   0.0222         False
+       concat_fusion    mean15    -0.0137 -0.0304   0.0016          True
+  post_expert_gating      full     0.0025 -0.0372   0.0416          True
+  post_expert_gating    mean15    -0.0068 -0.0184   0.0043          True
+static_weight_gating      full    -0.0082 -0.0446   0.0270          True
+static_weight_gating    mean15    -0.0060 -0.0145   0.0022          True
+
+== sep_refit: non-inferiority Top-p ==
+          comparator condition  delta_auc  ci_low  ci_high  non_inferior
+       concat_fusion      full    -0.0196 -0.0690   0.0230         False
+       concat_fusion    mean15    -0.0092 -0.0282   0.0082          True
+  post_expert_gating      full    -0.0297 -0.0700   0.0024         False
+  post_expert_gating    mean15    -0.0125 -0.0316   0.0051          True
+static_weight_gating      full    -0.0228 -0.0738   0.0224         False
+static_weight_gating    mean15    -0.0096 -0.0309   0.0098          True
+
+### test set terpisah: summary
+konfigurasi proposed_entropy, nilai operasional {'top_p': 0.05, 'top_k': 1, 'threshold': 0.5}
+epoch Tahap 2 CV {'T1': 10, 'T1c': 18, 'T2': 18, 'FLAIR': 8} | early stopping {'T1': 11, 'T1c': 18, 'T2': 27, 'FLAIR': 27}
+epoch Tahap 3 early stopping {'proposed': 25, 'post_expert_gating': 18, 'concat_fusion': 14, 'static_weight_gating': 30}
+
+sumber                                     nested CV (495 pasien)  holdout lama (kandidat outer fold)  test terpisah, refit 396 epoch tetap  test terpisah, early stopping
+n_test                                                        495                                  99                                    99                             99
+AUC lengkap proposed_top_p                                  0.892                               0.877                                 0.885                           0.88
+AUC lengkap pre_execution_gating                            0.898                               0.902                                 0.908                          0.901
+AUC lengkap concat_fusion                                   0.891                               0.901                                 0.905                          0.901
+AUC lengkap post_expert_gating                              0.904                               0.882                                 0.915                          0.878
+AUC lengkap static_weight_gating                              0.9                               0.899                                 0.908                          0.889
+IK bawah full vs concat_fusion                             -0.019                              -0.072                                -0.069                         -0.068
+non-inferior full vs concat_fusion                           True                               False                                 False                          False
+IK bawah full vs post_expert_gating                        -0.026                              -0.024                                 -0.07                         -0.037
+non-inferior full vs post_expert_gating                      True                                True                                 False                           True
+IK bawah full vs static_weight_gating                      -0.024                              -0.063                                -0.074                         -0.045
+non-inferior full vs static_weight_gating                    True                               False                                 False                           True
+
+tersimpan: S:\skripsi-fazil\outputs\results\dinov2_vitb14\sep_test\comparison.csv
+exit 0
