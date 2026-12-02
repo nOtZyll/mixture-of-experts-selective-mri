@@ -1,0 +1,510 @@
+﻿
+=== dinov2_vitb14 latency 2026-12-02T10:53:36
+python : Using cache found in C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main
+At line:1 char:531
++ ...  utf8 $log; python -u -m "src.cost.$m" --backbone $bb --outer sep *>> ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Using cache fou...rch_dinov2_main:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\swiglu_ffn.py:51: UserWarning: xFormers is 
+not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\attention.py:33: UserWarning: xFormers is 
+not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\block.py:40: UserWarning: xFormers is not 
+available (Block)
+  warnings.warn("xFormers is not available (Block)")
+model sep, citra 99 pasien uji (sep), 15 pola, perangkat NVIDIA GeForce RTX 5090
+proposed_top_p         1111  E|S| 1.00  batch1 21.80 ms  batch16 246.6 ms
+proposed_top_p         0001  E|S| 1.00  batch1 21.72 ms
+proposed_top_p         0010  E|S| 1.00  batch1 21.73 ms
+proposed_top_p         0011  E|S| 1.00  batch1 21.73 ms
+proposed_top_p         0100  E|S| 1.00  batch1 21.80 ms
+proposed_top_p         0101  E|S| 1.00  batch1 21.71 ms
+proposed_top_p         0110  E|S| 1.00  batch1 21.78 ms
+proposed_top_p         0111  E|S| 1.00  batch1 21.73 ms
+proposed_top_p         1000  E|S| 1.00  batch1 21.72 ms
+proposed_top_p         1001  E|S| 1.00  batch1 21.73 ms
+proposed_top_p         1010  E|S| 1.00  batch1 21.74 ms
+proposed_top_p         1011  E|S| 1.00  batch1 21.71 ms
+proposed_top_p         1100  E|S| 1.00  batch1 21.78 ms
+proposed_top_p         1101  E|S| 1.00  batch1 21.76 ms
+proposed_top_p         1110  E|S| 1.00  batch1 21.80 ms
+proposed_top_k         1111  E|S| 1.00  batch1 21.68 ms  batch16 246.2 ms
+proposed_top_k         0001  E|S| 1.00  batch1 21.58 ms
+proposed_top_k         0010  E|S| 1.00  batch1 21.60 ms
+proposed_top_k         0011  E|S| 1.00  batch1 21.59 ms
+proposed_top_k         0100  E|S| 1.00  batch1 21.66 ms
+proposed_top_k         0101  E|S| 1.00  batch1 21.60 ms
+proposed_top_k         0110  E|S| 1.00  batch1 21.68 ms
+proposed_top_k         0111  E|S| 1.00  batch1 21.59 ms
+proposed_top_k         1000  E|S| 1.00  batch1 21.60 ms
+proposed_top_k         1001  E|S| 1.00  batch1 21.60 ms
+proposed_top_k         1010  E|S| 1.00  batch1 21.62 ms
+proposed_top_k         1011  E|S| 1.00  batch1 21.60 ms
+proposed_top_k         1100  E|S| 1.00  batch1 21.68 ms
+proposed_top_k         1101  E|S| 1.00  batch1 21.71 ms
+proposed_top_k         1110  E|S| 1.00  batch1 21.71 ms
+proposed_threshold     1111  E|S| 1.00  batch1 21.96 ms  batch16 246.7 ms
+proposed_threshold     0001  E|S| 1.00  batch1 21.63 ms
+proposed_threshold     0010  E|S| 1.00  batch1 21.64 ms
+proposed_threshold     0011  E|S| 1.00  batch1 21.65 ms
+proposed_threshold     0100  E|S| 1.00  batch1 21.72 ms
+proposed_threshold     0101  E|S| 1.02  batch1 21.63 ms
+proposed_threshold     0110  E|S| 1.00  batch1 21.69 ms
+proposed_threshold     0111  E|S| 1.00  batch1 21.91 ms
+proposed_threshold     1000  E|S| 1.00  batch1 21.65 ms
+proposed_threshold     1001  E|S| 1.00  batch1 21.63 ms
+proposed_threshold     1010  E|S| 1.00  batch1 21.63 ms
+proposed_threshold     1011  E|S| 1.00  batch1 21.94 ms
+proposed_threshold     1100  E|S| 1.00  batch1 21.71 ms
+proposed_threshold     1101  E|S| 1.00  batch1 21.97 ms
+proposed_threshold     1110  E|S| 1.00  batch1 21.99 ms
+pre_execution_gating   1111  E|S| 4.00  batch1 80.40 ms  batch16 949.8 ms
+pre_execution_gating   0001  E|S| 1.00  batch1 21.76 ms
+pre_execution_gating   0010  E|S| 1.00  batch1 21.76 ms
+pre_execution_gating   0011  E|S| 2.00  batch1 41.26 ms
+pre_execution_gating   0100  E|S| 1.00  batch1 21.82 ms
+pre_execution_gating   0101  E|S| 2.00  batch1 41.33 ms
+pre_execution_gating   0110  E|S| 2.00  batch1 41.35 ms
+pre_execution_gating   0111  E|S| 3.00  batch1 60.86 ms
+pre_execution_gating   1000  E|S| 1.00  batch1 21.74 ms
+pre_execution_gating   1001  E|S| 2.00  batch1 41.27 ms
+pre_execution_gating   1010  E|S| 2.00  batch1 41.29 ms
+pre_execution_gating   1011  E|S| 3.00  batch1 60.82 ms
+pre_execution_gating   1100  E|S| 2.00  batch1 41.36 ms
+pre_execution_gating   1101  E|S| 3.00  batch1 60.89 ms
+pre_execution_gating   1110  E|S| 3.00  batch1 60.87 ms
+post_expert_gating     1111  E|S| 4.00  batch1 78.91 ms  batch16 939.7 ms
+post_expert_gating     0001  E|S| 1.00  batch1 20.28 ms
+post_expert_gating     0010  E|S| 1.00  batch1 20.28 ms
+post_expert_gating     0011  E|S| 2.00  batch1 39.80 ms
+post_expert_gating     0100  E|S| 1.00  batch1 20.35 ms
+post_expert_gating     0101  E|S| 2.00  batch1 39.89 ms
+post_expert_gating     0110  E|S| 2.00  batch1 39.88 ms
+post_expert_gating     0111  E|S| 3.00  batch1 59.37 ms
+post_expert_gating     1000  E|S| 1.00  batch1 20.29 ms
+post_expert_gating     1001  E|S| 2.00  batch1 39.80 ms
+post_expert_gating     1010  E|S| 2.00  batch1 39.81 ms
+post_expert_gating     1011  E|S| 3.00  batch1 59.33 ms
+post_expert_gating     1100  E|S| 2.00  batch1 39.89 ms
+post_expert_gating     1101  E|S| 3.00  batch1 59.34 ms
+post_expert_gating     1110  E|S| 3.00  batch1 59.39 ms
+concat_fusion          1111  E|S| 4.00  batch1 78.56 ms  batch16 939.3 ms
+concat_fusion          0001  E|S| 1.00  batch1 19.89 ms
+concat_fusion          0010  E|S| 1.00  batch1 19.91 ms
+concat_fusion          0011  E|S| 2.00  batch1 39.42 ms
+concat_fusion          0100  E|S| 1.00  batch1 19.96 ms
+concat_fusion          0101  E|S| 2.00  batch1 39.48 ms
+concat_fusion          0110  E|S| 2.00  batch1 39.49 ms
+concat_fusion          0111  E|S| 3.00  batch1 58.98 ms
+concat_fusion          1000  E|S| 1.00  batch1 19.91 ms
+concat_fusion          1001  E|S| 2.00  batch1 39.43 ms
+concat_fusion          1010  E|S| 2.00  batch1 39.44 ms
+concat_fusion          1011  E|S| 3.00  batch1 58.91 ms
+concat_fusion          1100  E|S| 2.00  batch1 39.49 ms
+concat_fusion          1101  E|S| 3.00  batch1 59.00 ms
+concat_fusion          1110  E|S| 3.00  batch1 59.03 ms
+static_weight_gating   1111  E|S| 4.00  batch1 78.71 ms  batch16 939.7 ms
+static_weight_gating   0001  E|S| 1.00  batch1 20.06 ms
+static_weight_gating   0010  E|S| 1.00  batch1 20.06 ms
+static_weight_gating   0011  E|S| 2.00  batch1 39.58 ms
+static_weight_gating   0100  E|S| 1.00  batch1 20.13 ms
+static_weight_gating   0101  E|S| 2.00  batch1 39.66 ms
+static_weight_gating   0110  E|S| 2.00  batch1 39.66 ms
+static_weight_gating   0111  E|S| 3.00  batch1 59.15 ms
+static_weight_gating   1000  E|S| 1.00  batch1 20.07 ms
+static_weight_gating   1001  E|S| 2.00  batch1 39.59 ms
+static_weight_gating   1010  E|S| 2.00  batch1 39.60 ms
+static_weight_gating   1011  E|S| 3.00  batch1 59.09 ms
+static_weight_gating   1100  E|S| 2.00  batch1 39.66 ms
+static_weight_gating   1101  E|S| 3.00  batch1 59.16 ms
+static_weight_gating   1110  E|S| 3.00  batch1 59.17 ms
+single_modality        1111  E|S| 1.00  batch1 19.86 ms  batch16 235.2 ms
+single_modality        0100  E|S| 1.00  batch1 19.87 ms
+single_modality        0101  E|S| 1.00  batch1 19.87 ms
+single_modality        0110  E|S| 1.00  batch1 19.86 ms
+single_modality        0111  E|S| 1.00  batch1 19.87 ms
+single_modality        1100  E|S| 1.00  batch1 19.87 ms
+single_modality        1101  E|S| 1.00  batch1 19.86 ms
+single_modality        1110  E|S| 1.00  batch1 19.88 ms
+tersimpan: S:\skripsi-fazil\outputs\results\dinov2_vitb14\sep_test\cost_latency.csv
+exit 0
+=== dinov2_vitb14 flops 2026-12-02T11:20:51
+python : W1202 11:20:53.467000 37548 site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting 
+will not work for triton kernels
+At line:1 char:531
++ ...  utf8 $log; python -u -m "src.cost.$m" --backbone $bb --outer sep *>> ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (W1202 11:20:53.... triton kernels:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Using cache found in C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\swiglu_ffn.py:51: UserWarning: xFormers is 
+not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\attention.py:33: UserWarning: xFormers is 
+not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\block.py:40: UserWarning: xFormers is not 
+available (Block)
+  warnings.warn("xFormers is not available (Block)")
+proposed_top_p         1111  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         0001  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         0010  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         0011  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         0100  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         0101  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         0110  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         0111  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         1000  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         1001  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         1010  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         1011  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         1100  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         1101  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_p         1110  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         1111  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         0001  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         0010  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         0011  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         0100  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         0101  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         0110  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         0111  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         1000  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         1001  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         1010  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         1011  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         1100  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         1101  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         1110  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     1111  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     0001  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     0010  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     0011  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     0100  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     0101  E|S| 1.02  1323.3 GFLOPs/pasien
+proposed_threshold     0110  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     0111  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     1000  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     1001  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     1010  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     1011  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     1100  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     1101  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     1110  E|S| 1.00  1297.1 GFLOPs/pasien
+pre_execution_gating   1111  E|S| 4.00  5188.2 GFLOPs/pasien
+pre_execution_gating   0001  E|S| 1.00  1297.1 GFLOPs/pasien
+pre_execution_gating   0010  E|S| 1.00  1297.1 GFLOPs/pasien
+pre_execution_gating   0011  E|S| 2.00  2594.2 GFLOPs/pasien
+pre_execution_gating   0100  E|S| 1.00  1297.1 GFLOPs/pasien
+pre_execution_gating   0101  E|S| 2.00  2594.2 GFLOPs/pasien
+pre_execution_gating   0110  E|S| 2.00  2594.2 GFLOPs/pasien
+pre_execution_gating   0111  E|S| 3.00  3891.2 GFLOPs/pasien
+pre_execution_gating   1000  E|S| 1.00  1297.1 GFLOPs/pasien
+pre_execution_gating   1001  E|S| 2.00  2594.2 GFLOPs/pasien
+pre_execution_gating   1010  E|S| 2.00  2594.2 GFLOPs/pasien
+pre_execution_gating   1011  E|S| 3.00  3891.2 GFLOPs/pasien
+pre_execution_gating   1100  E|S| 2.00  2594.2 GFLOPs/pasien
+pre_execution_gating   1101  E|S| 3.00  3891.2 GFLOPs/pasien
+pre_execution_gating   1110  E|S| 3.00  3891.2 GFLOPs/pasien
+post_expert_gating     1111  E|S| 4.00  5188.1 GFLOPs/pasien
+post_expert_gating     0001  E|S| 1.00  1297.0 GFLOPs/pasien
+post_expert_gating     0010  E|S| 1.00  1297.0 GFLOPs/pasien
+post_expert_gating     0011  E|S| 2.00  2594.1 GFLOPs/pasien
+post_expert_gating     0100  E|S| 1.00  1297.0 GFLOPs/pasien
+post_expert_gating     0101  E|S| 2.00  2594.1 GFLOPs/pasien
+post_expert_gating     0110  E|S| 2.00  2594.1 GFLOPs/pasien
+post_expert_gating     0111  E|S| 3.00  3891.1 GFLOPs/pasien
+post_expert_gating     1000  E|S| 1.00  1297.0 GFLOPs/pasien
+post_expert_gating     1001  E|S| 2.00  2594.1 GFLOPs/pasien
+post_expert_gating     1010  E|S| 2.00  2594.1 GFLOPs/pasien
+post_expert_gating     1011  E|S| 3.00  3891.1 GFLOPs/pasien
+post_expert_gating     1100  E|S| 2.00  2594.1 GFLOPs/pasien
+post_expert_gating     1101  E|S| 3.00  3891.1 GFLOPs/pasien
+post_expert_gating     1110  E|S| 3.00  3891.1 GFLOPs/pasien
+concat_fusion          1111  E|S| 4.00  5188.1 GFLOPs/pasien
+concat_fusion          0001  E|S| 1.00  1297.0 GFLOPs/pasien
+concat_fusion          0010  E|S| 1.00  1297.0 GFLOPs/pasien
+concat_fusion          0011  E|S| 2.00  2594.1 GFLOPs/pasien
+concat_fusion          0100  E|S| 1.00  1297.0 GFLOPs/pasien
+concat_fusion          0101  E|S| 2.00  2594.1 GFLOPs/pasien
+concat_fusion          0110  E|S| 2.00  2594.1 GFLOPs/pasien
+concat_fusion          0111  E|S| 3.00  3891.1 GFLOPs/pasien
+concat_fusion          1000  E|S| 1.00  1297.0 GFLOPs/pasien
+concat_fusion          1001  E|S| 2.00  2594.1 GFLOPs/pasien
+concat_fusion          1010  E|S| 2.00  2594.1 GFLOPs/pasien
+concat_fusion          1011  E|S| 3.00  3891.1 GFLOPs/pasien
+concat_fusion          1100  E|S| 2.00  2594.1 GFLOPs/pasien
+concat_fusion          1101  E|S| 3.00  3891.1 GFLOPs/pasien
+concat_fusion          1110  E|S| 3.00  3891.1 GFLOPs/pasien
+static_weight_gating   1111  E|S| 4.00  5188.1 GFLOPs/pasien
+static_weight_gating   0001  E|S| 1.00  1297.0 GFLOPs/pasien
+static_weight_gating   0010  E|S| 1.00  1297.0 GFLOPs/pasien
+static_weight_gating   0011  E|S| 2.00  2594.1 GFLOPs/pasien
+static_weight_gating   0100  E|S| 1.00  1297.0 GFLOPs/pasien
+static_weight_gating   0101  E|S| 2.00  2594.1 GFLOPs/pasien
+static_weight_gating   0110  E|S| 2.00  2594.1 GFLOPs/pasien
+static_weight_gating   0111  E|S| 3.00  3891.1 GFLOPs/pasien
+static_weight_gating   1000  E|S| 1.00  1297.0 GFLOPs/pasien
+static_weight_gating   1001  E|S| 2.00  2594.1 GFLOPs/pasien
+static_weight_gating   1010  E|S| 2.00  2594.1 GFLOPs/pasien
+static_weight_gating   1011  E|S| 3.00  3891.1 GFLOPs/pasien
+static_weight_gating   1100  E|S| 2.00  2594.1 GFLOPs/pasien
+static_weight_gating   1101  E|S| 3.00  3891.1 GFLOPs/pasien
+static_weight_gating   1110  E|S| 3.00  3891.1 GFLOPs/pasien
+single_modality        1111  E|S| 1.00  1297.0 GFLOPs/pasien
+single_modality        0100  E|S| 1.00  1297.0 GFLOPs/pasien
+single_modality        0101  E|S| 1.00  1297.0 GFLOPs/pasien
+single_modality        0110  E|S| 1.00  1297.0 GFLOPs/pasien
+single_modality        0111  E|S| 1.00  1297.0 GFLOPs/pasien
+single_modality        1100  E|S| 1.00  1297.0 GFLOPs/pasien
+single_modality        1101  E|S| 1.00  1297.0 GFLOPs/pasien
+single_modality        1110  E|S| 1.00  1297.0 GFLOPs/pasien
+tersimpan: S:\skripsi-fazil\outputs\results\dinov2_vitb14\sep_test\cost_flops.csv
+exit 0
+=== resnet34 latency 2026-12-02T11:35:06
+model sep, citra 99 pasien uji (sep), 15 pola, perangkat NVIDIA GeForce RTX 5090
+proposed_top_p         1111  E|S| 3.00  batch1 19.82 ms  batch16 213.6 ms
+proposed_top_p         0001  E|S| 1.00  batch1 8.05 ms
+proposed_top_p         0010  E|S| 1.00  batch1 8.06 ms
+proposed_top_p         0011  E|S| 1.00  batch1 8.01 ms
+proposed_top_p         0100  E|S| 1.00  batch1 8.14 ms
+proposed_top_p         0101  E|S| 2.00  batch1 13.95 ms
+proposed_top_p         0110  E|S| 2.00  batch1 14.01 ms
+proposed_top_p         0111  E|S| 2.00  batch1 13.94 ms
+proposed_top_p         1000  E|S| 1.00  batch1 8.00 ms
+proposed_top_p         1001  E|S| 2.00  batch1 13.88 ms
+proposed_top_p         1010  E|S| 2.00  batch1 13.89 ms
+proposed_top_p         1011  E|S| 2.00  batch1 13.91 ms
+proposed_top_p         1100  E|S| 2.00  batch1 13.96 ms
+proposed_top_p         1101  E|S| 2.00  batch1 13.90 ms
+proposed_top_p         1110  E|S| 2.00  batch1 13.94 ms
+proposed_top_k         1111  E|S| 2.00  batch1 13.82 ms  batch16 146.4 ms
+proposed_top_k         0001  E|S| 1.00  batch1 7.89 ms
+proposed_top_k         0010  E|S| 1.00  batch1 7.94 ms
+proposed_top_k         0011  E|S| 2.00  batch1 13.78 ms
+proposed_top_k         0100  E|S| 1.00  batch1 7.98 ms
+proposed_top_k         0101  E|S| 2.00  batch1 13.83 ms
+proposed_top_k         0110  E|S| 2.00  batch1 13.85 ms
+proposed_top_k         0111  E|S| 2.00  batch1 13.83 ms
+proposed_top_k         1000  E|S| 1.00  batch1 7.94 ms
+proposed_top_k         1001  E|S| 2.00  batch1 13.75 ms
+proposed_top_k         1010  E|S| 2.00  batch1 13.78 ms
+proposed_top_k         1011  E|S| 2.00  batch1 13.81 ms
+proposed_top_k         1100  E|S| 2.00  batch1 13.82 ms
+proposed_top_k         1101  E|S| 2.00  batch1 13.78 ms
+proposed_top_k         1110  E|S| 2.00  batch1 13.82 ms
+proposed_threshold     1111  E|S| 1.00  batch1 8.19 ms  batch16 78.3 ms
+proposed_threshold     0001  E|S| 1.00  batch1 7.91 ms
+proposed_threshold     0010  E|S| 1.00  batch1 7.93 ms
+proposed_threshold     0011  E|S| 2.00  batch1 13.78 ms
+proposed_threshold     0100  E|S| 1.00  batch1 7.96 ms
+proposed_threshold     0101  E|S| 2.00  batch1 13.82 ms
+proposed_threshold     0110  E|S| 2.00  batch1 13.83 ms
+proposed_threshold     0111  E|S| 1.00  batch1 7.91 ms
+proposed_threshold     1000  E|S| 1.00  batch1 7.93 ms
+proposed_threshold     1001  E|S| 2.00  batch1 13.77 ms
+proposed_threshold     1010  E|S| 2.00  batch1 13.78 ms
+proposed_threshold     1011  E|S| 1.00  batch1 7.93 ms
+proposed_threshold     1100  E|S| 2.00  batch1 13.83 ms
+proposed_threshold     1101  E|S| 1.00  batch1 7.92 ms
+proposed_threshold     1110  E|S| 1.00  batch1 7.92 ms
+pre_execution_gating   1111  E|S| 4.00  batch1 25.71 ms  batch16 280.7 ms
+pre_execution_gating   0001  E|S| 1.00  batch1 8.04 ms
+pre_execution_gating   0010  E|S| 1.00  batch1 8.02 ms
+pre_execution_gating   0011  E|S| 2.00  batch1 13.89 ms
+pre_execution_gating   0100  E|S| 1.00  batch1 8.10 ms
+pre_execution_gating   0101  E|S| 2.00  batch1 13.98 ms
+pre_execution_gating   0110  E|S| 2.00  batch1 13.97 ms
+pre_execution_gating   0111  E|S| 3.00  batch1 19.82 ms
+pre_execution_gating   1000  E|S| 1.00  batch1 8.05 ms
+pre_execution_gating   1001  E|S| 2.00  batch1 13.91 ms
+pre_execution_gating   1010  E|S| 2.00  batch1 13.90 ms
+pre_execution_gating   1011  E|S| 3.00  batch1 19.77 ms
+pre_execution_gating   1100  E|S| 2.00  batch1 13.97 ms
+pre_execution_gating   1101  E|S| 3.00  batch1 19.87 ms
+pre_execution_gating   1110  E|S| 3.00  batch1 19.81 ms
+post_expert_gating     1111  E|S| 4.00  batch1 24.23 ms  batch16 269.0 ms
+post_expert_gating     0001  E|S| 1.00  batch1 6.56 ms
+post_expert_gating     0010  E|S| 1.00  batch1 6.58 ms
+post_expert_gating     0011  E|S| 2.00  batch1 12.44 ms
+post_expert_gating     0100  E|S| 1.00  batch1 6.67 ms
+post_expert_gating     0101  E|S| 2.00  batch1 12.48 ms
+post_expert_gating     0110  E|S| 2.00  batch1 12.53 ms
+post_expert_gating     0111  E|S| 3.00  batch1 18.33 ms
+post_expert_gating     1000  E|S| 1.00  batch1 6.58 ms
+post_expert_gating     1001  E|S| 2.00  batch1 12.42 ms
+post_expert_gating     1010  E|S| 2.00  batch1 12.45 ms
+post_expert_gating     1011  E|S| 3.00  batch1 18.27 ms
+post_expert_gating     1100  E|S| 2.00  batch1 12.49 ms
+post_expert_gating     1101  E|S| 3.00  batch1 18.35 ms
+post_expert_gating     1110  E|S| 3.00  batch1 18.37 ms
+concat_fusion          1111  E|S| 4.00  batch1 23.85 ms  batch16 268.9 ms
+concat_fusion          0001  E|S| 1.00  batch1 6.20 ms
+concat_fusion          0010  E|S| 1.00  batch1 6.21 ms
+concat_fusion          0011  E|S| 2.00  batch1 12.07 ms
+concat_fusion          0100  E|S| 1.00  batch1 6.26 ms
+concat_fusion          0101  E|S| 2.00  batch1 12.12 ms
+concat_fusion          0110  E|S| 2.00  batch1 12.13 ms
+concat_fusion          0111  E|S| 3.00  batch1 17.95 ms
+concat_fusion          1000  E|S| 1.00  batch1 6.23 ms
+concat_fusion          1001  E|S| 2.00  batch1 12.04 ms
+concat_fusion          1010  E|S| 2.00  batch1 12.08 ms
+concat_fusion          1011  E|S| 3.00  batch1 17.87 ms
+concat_fusion          1100  E|S| 2.00  batch1 12.14 ms
+concat_fusion          1101  E|S| 3.00  batch1 17.94 ms
+concat_fusion          1110  E|S| 3.00  batch1 17.97 ms
+static_weight_gating   1111  E|S| 4.00  batch1 23.99 ms  batch16 268.9 ms
+static_weight_gating   0001  E|S| 1.00  batch1 6.37 ms
+static_weight_gating   0010  E|S| 1.00  batch1 6.40 ms
+static_weight_gating   0011  E|S| 2.00  batch1 12.22 ms
+static_weight_gating   0100  E|S| 1.00  batch1 6.45 ms
+static_weight_gating   0101  E|S| 2.00  batch1 12.28 ms
+static_weight_gating   0110  E|S| 2.00  batch1 12.31 ms
+static_weight_gating   0111  E|S| 3.00  batch1 18.14 ms
+static_weight_gating   1000  E|S| 1.00  batch1 6.38 ms
+static_weight_gating   1001  E|S| 2.00  batch1 12.23 ms
+static_weight_gating   1010  E|S| 2.00  batch1 12.24 ms
+static_weight_gating   1011  E|S| 3.00  batch1 18.07 ms
+static_weight_gating   1100  E|S| 2.00  batch1 12.30 ms
+static_weight_gating   1101  E|S| 3.00  batch1 18.17 ms
+static_weight_gating   1110  E|S| 3.00  batch1 18.13 ms
+single_modality        1111  E|S| 1.00  batch1 6.18 ms  batch16 67.0 ms
+single_modality        0100  E|S| 1.00  batch1 6.19 ms
+single_modality        0101  E|S| 1.00  batch1 6.20 ms
+single_modality        0110  E|S| 1.00  batch1 6.18 ms
+single_modality        0111  E|S| 1.00  batch1 6.18 ms
+single_modality        1100  E|S| 1.00  batch1 6.17 ms
+single_modality        1101  E|S| 1.00  batch1 6.19 ms
+single_modality        1110  E|S| 1.00  batch1 6.17 ms
+tersimpan: S:\skripsi-fazil\outputs\results\resnet34\sep_test\cost_latency.csv
+exit 0
+=== resnet34 flops 2026-12-02T11:45:03
+python : W1202 11:45:04.715000 23540 site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting 
+will not work for triton kernels
+At line:1 char:531
++ ...  utf8 $log; python -u -m "src.cost.$m" --backbone $bb --outer sep *>> ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (W1202 11:45:04.... triton kernels:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+proposed_top_p         1111  E|S| 3.00  615.5 GFLOPs/pasien
+proposed_top_p         0001  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_top_p         0010  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_top_p         0011  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_top_p         0100  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_top_p         0101  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_p         0110  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_p         0111  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_p         1000  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_top_p         1001  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_p         1010  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_p         1011  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_p         1100  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_p         1101  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_p         1110  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_k         1111  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_k         0001  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_top_k         0010  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_top_k         0011  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_k         0100  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_top_k         0101  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_k         0110  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_k         0111  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_k         1000  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_top_k         1001  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_k         1010  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_k         1011  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_k         1100  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_k         1101  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_top_k         1110  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_threshold     1111  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_threshold     0001  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_threshold     0010  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_threshold     0011  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_threshold     0100  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_threshold     0101  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_threshold     0110  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_threshold     0111  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_threshold     1000  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_threshold     1001  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_threshold     1010  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_threshold     1011  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_threshold     1100  E|S| 2.00  410.4 GFLOPs/pasien
+proposed_threshold     1101  E|S| 1.00  205.3 GFLOPs/pasien
+proposed_threshold     1110  E|S| 1.00  205.3 GFLOPs/pasien
+pre_execution_gating   1111  E|S| 4.00  820.7 GFLOPs/pasien
+pre_execution_gating   0001  E|S| 1.00  205.3 GFLOPs/pasien
+pre_execution_gating   0010  E|S| 1.00  205.3 GFLOPs/pasien
+pre_execution_gating   0011  E|S| 2.00  410.4 GFLOPs/pasien
+pre_execution_gating   0100  E|S| 1.00  205.3 GFLOPs/pasien
+pre_execution_gating   0101  E|S| 2.00  410.4 GFLOPs/pasien
+pre_execution_gating   0110  E|S| 2.00  410.4 GFLOPs/pasien
+pre_execution_gating   0111  E|S| 3.00  615.5 GFLOPs/pasien
+pre_execution_gating   1000  E|S| 1.00  205.3 GFLOPs/pasien
+pre_execution_gating   1001  E|S| 2.00  410.4 GFLOPs/pasien
+pre_execution_gating   1010  E|S| 2.00  410.4 GFLOPs/pasien
+pre_execution_gating   1011  E|S| 3.00  615.5 GFLOPs/pasien
+pre_execution_gating   1100  E|S| 2.00  410.4 GFLOPs/pasien
+pre_execution_gating   1101  E|S| 3.00  615.5 GFLOPs/pasien
+pre_execution_gating   1110  E|S| 3.00  615.5 GFLOPs/pasien
+post_expert_gating     1111  E|S| 4.00  820.6 GFLOPs/pasien
+post_expert_gating     0001  E|S| 1.00  205.1 GFLOPs/pasien
+post_expert_gating     0010  E|S| 1.00  205.1 GFLOPs/pasien
+post_expert_gating     0011  E|S| 2.00  410.3 GFLOPs/pasien
+post_expert_gating     0100  E|S| 1.00  205.1 GFLOPs/pasien
+post_expert_gating     0101  E|S| 2.00  410.3 GFLOPs/pasien
+post_expert_gating     0110  E|S| 2.00  410.3 GFLOPs/pasien
+post_expert_gating     0111  E|S| 3.00  615.4 GFLOPs/pasien
+post_expert_gating     1000  E|S| 1.00  205.1 GFLOPs/pasien
+post_expert_gating     1001  E|S| 2.00  410.3 GFLOPs/pasien
+post_expert_gating     1010  E|S| 2.00  410.3 GFLOPs/pasien
+post_expert_gating     1011  E|S| 3.00  615.4 GFLOPs/pasien
+post_expert_gating     1100  E|S| 2.00  410.3 GFLOPs/pasien
+post_expert_gating     1101  E|S| 3.00  615.4 GFLOPs/pasien
+post_expert_gating     1110  E|S| 3.00  615.4 GFLOPs/pasien
+concat_fusion          1111  E|S| 4.00  820.6 GFLOPs/pasien
+concat_fusion          0001  E|S| 1.00  205.1 GFLOPs/pasien
+concat_fusion          0010  E|S| 1.00  205.1 GFLOPs/pasien
+concat_fusion          0011  E|S| 2.00  410.3 GFLOPs/pasien
+concat_fusion          0100  E|S| 1.00  205.1 GFLOPs/pasien
+concat_fusion          0101  E|S| 2.00  410.3 GFLOPs/pasien
+concat_fusion          0110  E|S| 2.00  410.3 GFLOPs/pasien
+concat_fusion          0111  E|S| 3.00  615.4 GFLOPs/pasien
+concat_fusion          1000  E|S| 1.00  205.1 GFLOPs/pasien
+concat_fusion          1001  E|S| 2.00  410.3 GFLOPs/pasien
+concat_fusion          1010  E|S| 2.00  410.3 GFLOPs/pasien
+concat_fusion          1011  E|S| 3.00  615.4 GFLOPs/pasien
+concat_fusion          1100  E|S| 2.00  410.3 GFLOPs/pasien
+concat_fusion          1101  E|S| 3.00  615.4 GFLOPs/pasien
+concat_fusion          1110  E|S| 3.00  615.4 GFLOPs/pasien
+static_weight_gating   1111  E|S| 4.00  820.6 GFLOPs/pasien
+static_weight_gating   0001  E|S| 1.00  205.1 GFLOPs/pasien
+static_weight_gating   0010  E|S| 1.00  205.1 GFLOPs/pasien
+static_weight_gating   0011  E|S| 2.00  410.3 GFLOPs/pasien
+static_weight_gating   0100  E|S| 1.00  205.1 GFLOPs/pasien
+static_weight_gating   0101  E|S| 2.00  410.3 GFLOPs/pasien
+static_weight_gating   0110  E|S| 2.00  410.3 GFLOPs/pasien
+static_weight_gating   0111  E|S| 3.00  615.4 GFLOPs/pasien
+static_weight_gating   1000  E|S| 1.00  205.1 GFLOPs/pasien
+static_weight_gating   1001  E|S| 2.00  410.3 GFLOPs/pasien
+static_weight_gating   1010  E|S| 2.00  410.3 GFLOPs/pasien
+static_weight_gating   1011  E|S| 3.00  615.4 GFLOPs/pasien
+static_weight_gating   1100  E|S| 2.00  410.3 GFLOPs/pasien
+static_weight_gating   1101  E|S| 3.00  615.4 GFLOPs/pasien
+static_weight_gating   1110  E|S| 3.00  615.4 GFLOPs/pasien
+single_modality        1111  E|S| 1.00  205.1 GFLOPs/pasien
+single_modality        0100  E|S| 1.00  205.1 GFLOPs/pasien
+single_modality        0101  E|S| 1.00  205.1 GFLOPs/pasien
+single_modality        0110  E|S| 1.00  205.1 GFLOPs/pasien
+single_modality        0111  E|S| 1.00  205.1 GFLOPs/pasien
+single_modality        1100  E|S| 1.00  205.1 GFLOPs/pasien
+single_modality        1101  E|S| 1.00  205.1 GFLOPs/pasien
+single_modality        1110  E|S| 1.00  205.1 GFLOPs/pasien
+tersimpan: S:\skripsi-fazil\outputs\results\resnet34\sep_test\cost_flops.csv
+exit 0
+=== selesai 2026-12-02T11:53:48
