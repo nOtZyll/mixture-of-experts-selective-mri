@@ -10,9 +10,9 @@ fold o sendiri (opsi --outer o di latency.py dan flops.py; image_outer otomatis 
 mencakup 495 pasien, pasangan langsung dari AUC nested CV. Hasilnya ditulis ke cost_outer/, tidak menimpa CSV
 final model.
 
-Final model test set terpisah (--outer sep, arahan pembimbing 1 Des 2026): model early stopping dari
-outputs/checkpoints/{backbone}/sep/early_stopping/ dengan nilai operasional 'sep', diukur pada 99 pasien test-nya
-sendiri (pasien yang tidak pernah dilihat model). Hasilnya ditulis ke results/{backbone}/sep_test/cost_{kind}.csv.
+Final model test set terpisah (--outer sep): model refit 396 pasien dengan epoch dari kurva CV (run 'final' kunci
+'sep', keputusan penulis 2 Des 2026 demi konsistensi dengan nested CV) dan nilai operasional 'sep', diukur pada 99
+pasien test-nya sendiri. Hasilnya ditulis ke results/{backbone}/sep_refit/cost_{kind}.csv.
 Tidak membaca feature cache (test_no_cache_in_cost).
 """
 import numpy as np
@@ -45,7 +45,7 @@ def cost_csv(backbone: str, kind: str, outer) -> "paths.Path":
     """kind 'latency' / 'flops'. Final model: results/{bb}/cost_{kind}.csv; outer o: results/{bb}/cost_outer/."""
     res = paths.results_dir(backbone)
     if outer == SEP:
-        return res / "sep_test" / f"cost_{kind}.csv"
+        return res / "sep_refit" / f"cost_{kind}.csv"
     return res / f"cost_{kind}.csv" if outer == FULL else res / "cost_outer" / f"cost_{kind}_outer{outer}.csv"
 
 
@@ -76,8 +76,5 @@ def load_test_images(image_outer=IMAGE_OUTER):
 
 
 def load_cost_method(backbone: str, name: str, device, outer=OUTER):
-    if outer == SEP:
-        from src.eval.separate_test import load_es_method
-        return load_es_method(backbone, name, device)
     method, _ = load_method(backbone, name, outer, RUN, device)
     return method

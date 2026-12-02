@@ -62,4 +62,4 @@ def test_cost_sep_paths():
     assert resolve("sep", "sep") == (SEP, SEP)
     assert resolve(0) == (0, 0)
     p = cost_csv("dinov2_vitb14", "latency", SEP)
-    assert p.parent.name == "sep_test" and p.name == "cost_latency.csv"
+    assert p.parent.name == "sep_refit" and p.name == "cost_latency.csv"

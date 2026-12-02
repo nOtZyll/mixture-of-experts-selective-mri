@@ -60,13 +60,15 @@ def stage2_figures(backbone: str, log: dict, out) -> list:
     saved = []
     for m in MODALITIES:
         with naskah():
-            fig = Figure(figsize=(NASKAH_W, 2.55))
+            fig = Figure(figsize=(NASKAH_W, 1.75))
             ax = fig.subplots()
             _panel(ax, log["stage2"][m], MOD_COLOR[m])
             ax.set_xlabel(it("Epoch"))
-            ax.set_ylabel(it("Weighted cross-entropy"))
-            ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=7.5, handlelength=1.6, borderaxespad=0.0)
-            fig.tight_layout(pad=0.3)
+            ax.set_ylabel(it("Loss"))
+            h, lab = ax.get_legend_handles_labels()
+            fig.legend(h, lab, loc="upper center", ncol=5, bbox_to_anchor=(0.5, 1.0), fontsize=7.5, handlelength=1.5,
+                       columnspacing=1.0, borderaxespad=0.0)
+            fig.tight_layout(rect=(0, 0, 1, 0.86), pad=0.3)
             path = out / f"early_stopping_stage2_{m}.png"
             fig.savefig(path, dpi=NASKAH_DPI, bbox_inches="tight", pad_inches=0.03)
             saved.append(path)
@@ -75,7 +77,7 @@ def stage2_figures(backbone: str, log: dict, out) -> list:
 
 def stage3_figure(backbone: str, log: dict, out):
     with naskah():
-        fig = Figure(figsize=(NASKAH_W, 4.3))
+        fig = Figure(figsize=(NASKAH_W, 2.75))
         axes = fig.subplots(2, 2, sharex=True).ravel()
         for k, (ax, (fam, nama)) in enumerate(zip(axes, STAGE3)):
             _panel(ax, log["stage3"][fam], STAGE3_COLOR[fam], small=True)
@@ -86,8 +88,9 @@ def stage3_figure(backbone: str, log: dict, out):
         for ax in axes[::2]:
             ax.set_ylabel(it("Loss"), fontsize=8.5)
         h, lab = axes[0].get_legend_handles_labels()
-        fig.legend(h, lab, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.01), fontsize=7.5, columnspacing=1.0)
-        fig.tight_layout(rect=(0, 0.08, 1, 1), h_pad=0.6, w_pad=0.8)
+        fig.legend(h, lab, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.01), fontsize=7.5, columnspacing=1.0,
+                   handlelength=1.5)
+        fig.tight_layout(rect=(0, 0.07, 1, 1), h_pad=0.3, w_pad=0.8)
         path = out / "early_stopping_stage3.png"
         fig.savefig(path, dpi=NASKAH_DPI, bbox_inches="tight", pad_inches=0.03)
     return path

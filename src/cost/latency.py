@@ -12,7 +12,7 @@ Dengan --patterns all, latency batch 1, throughput batch 1, dan overhead router 
 throughput batch 16 hanya di kondisi lengkap kecuali --batched all (batch 16 paling lama diukur).
 
 Dengan --outer 0..4 diukur model outer fold itu pada pasien ujinya sendiri (biaya nested CV, src/cost/common.py).
-Dengan --outer sep diukur final model early stopping pada 99 pasien test set terpisah.
+Dengan --outer sep diukur final model (refit 396 pasien) pada 99 pasien test set terpisah.
 
 Output: outputs/results/{backbone}/cost_latency.csv (final model)
         outputs/results/{backbone}/cost_outer/cost_latency_outer{o}.csv (--outer o)

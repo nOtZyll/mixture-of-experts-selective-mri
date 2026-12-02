@@ -4,7 +4,7 @@ Dihitung pada jalur end-to-end yang sama (backbone benar-benar dijalankan untuk 
 batch 1, rata-rata atas pasien uji outer fold cost.image_outer (model cost.outer, default final model).
 
 Dengan --outer 0..4 dihitung model outer fold itu pada pasien ujinya sendiri (biaya nested CV).
-Dengan --outer sep dihitung final model early stopping pada 99 pasien test set terpisah.
+Dengan --outer sep dihitung final model (refit 396 pasien) pada 99 pasien test set terpisah.
 
 Output: outputs/results/{backbone}/cost_flops.csv (final model)
         outputs/results/{backbone}/cost_outer/cost_flops_outer{o}.csv (--outer o)
