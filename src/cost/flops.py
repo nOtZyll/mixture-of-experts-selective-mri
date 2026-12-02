@@ -4,6 +4,7 @@ Dihitung pada jalur end-to-end yang sama (backbone benar-benar dijalankan untuk 
 batch 1, rata-rata atas pasien uji outer fold cost.image_outer (model cost.outer, default final model).
 
 Dengan --outer 0..4 dihitung model outer fold itu pada pasien ujinya sendiri (biaya nested CV).
+Dengan --outer sep dihitung final model early stopping pada 99 pasien test set terpisah.
 
 Output: outputs/results/{backbone}/cost_flops.csv (final model)
         outputs/results/{backbone}/cost_outer/cost_flops_outer{o}.csv (--outer o)
@@ -35,8 +36,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backbone", required=True, choices=BACKBONES)
     ap.add_argument("--patterns", choices=["full", "all"], default="all")
-    ap.add_argument("--outer", default=None, help="model yang diukur: full atau 0..4 (default cost.outer)")
-    ap.add_argument("--image-outer", type=int, default=None,
+    ap.add_argument("--outer", default=None, help="model yang diukur: full, sep, atau 0..4 (default cost.outer)")
+    ap.add_argument("--image-outer", default=None,
                     help="pasien uji outer fold sebagai input (default: = --outer bila 0..4, selain itu cost.image_outer)")
     args = ap.parse_args(argv)
 

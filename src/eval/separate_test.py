@@ -25,6 +25,9 @@ Output: splits/folds.json (kunci 'sep'; cadangan splits/folds_sebelum_sep.json)
         outputs/results/{backbone}/sep_test/comparison.csv, summary.json
 Jalankan:  python -m src.eval.separate_test --backbone dinov2_vitb14
            python -m src.eval.separate_test --backbone dinov2_vitb14 --steps es test summary   (lanjutan)
+Biaya final model ini (Tabel 4.10 naskah):
+           python -m src.cost.latency --backbone dinov2_vitb14 --outer sep
+           python -m src.cost.flops --backbone dinov2_vitb14 --outer sep
 """
 import argparse
 import sys
@@ -197,6 +200,24 @@ def step_es(bank: FeatureBank, splits: dict, backbone: str, overwrite=False) -> 
         print(f"  {fam:<22} ({name}) berhenti di epoch {es['stopped_at']:3d}, terpilih epoch {es['epochs']:3d}  "
               f"validation loss {es['value']:.4f}")
     return log
+
+
+def load_es_method(backbone: str, name: str, device):
+    """Satu model final early stopping untuk pengukuran biaya (src.cost). name = nama metode seperti
+    cost_configs: konfigurasi terpilih (proposed_entropy / proposed_curriculum), pembanding, atau single_modality."""
+    d = paths.sep_es_dir(backbone)
+    if not (d / "stage2.pt").exists():
+        raise SystemExit(f"{d / 'stage2.pt'} belum ada. Jalankan langkah es dulu.")
+    experts = _load_experts(d / "stage2.pt", device)
+    if name == "single_modality":
+        return build_method(name, experts).to(device).eval()
+    fam = "proposed" if name in PROPOSED_CONFIGS else name
+    ck = torch.load(d / f"{fam}.pt", map_location=device, weights_only=False)
+    if ck["name"] != name:
+        raise SystemExit(f"{d / (fam + '.pt')} berisi {ck['name']}, bukan {name} (konfigurasi terpilih berubah?)")
+    method = build_method(name, experts, ck["hp"]).to(device)
+    method.load_state_dict(ck["state_dict"])
+    return method.eval()
 
 
 def es_models(bank: FeatureBank, backbone: str) -> dict:

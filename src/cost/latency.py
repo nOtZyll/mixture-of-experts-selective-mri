@@ -12,6 +12,7 @@ Dengan --patterns all, latency batch 1, throughput batch 1, dan overhead router 
 throughput batch 16 hanya di kondisi lengkap kecuali --batched all (batch 16 paling lama diukur).
 
 Dengan --outer 0..4 diukur model outer fold itu pada pasien ujinya sendiri (biaya nested CV, src/cost/common.py).
+Dengan --outer sep diukur final model early stopping pada 99 pasien test set terpisah.
 
 Output: outputs/results/{backbone}/cost_latency.csv (final model)
         outputs/results/{backbone}/cost_outer/cost_latency_outer{o}.csv (--outer o)
@@ -77,8 +78,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backbone", required=True, choices=BACKBONES)
     ap.add_argument("--patterns", choices=["full", "all"], default="all")
-    ap.add_argument("--outer", default=None, help="model yang diukur: full atau 0..4 (default cost.outer)")
-    ap.add_argument("--image-outer", type=int, default=None,
+    ap.add_argument("--outer", default=None, help="model yang diukur: full, sep, atau 0..4 (default cost.outer)")
+    ap.add_argument("--image-outer", default=None,
                     help="pasien uji outer fold sebagai input (default: = --outer bila 0..4, selain itu cost.image_outer)")
     ap.add_argument("--batched", choices=["full", "all"], default="full",
                     help="pola yang diukur dengan batch 16 (default hanya kondisi lengkap)")
@@ -94,7 +95,7 @@ def main(argv=None):
     pids, x, center = load_test_images(image_outer)
     N = len(pids)
     pats = [FULL_PATTERN] if args.patterns == "full" else [FULL_PATTERN] + [p for p in PATTERNS if p != FULL_PATTERN]
-    print(f"model {outer}, citra {N} pasien uji outer fold {image_outer}, {len(pats)} pola, perangkat {torch.cuda.get_device_name() if device.type == 'cuda' else 'cpu'}")
+    print(f"model {outer}, citra {N} pasien uji ({image_outer}), {len(pats)} pola, perangkat {torch.cuda.get_device_name() if device.type == 'cuda' else 'cpu'}")
 
     rows = []
     for cfg in cost_configs(args.backbone, outer):

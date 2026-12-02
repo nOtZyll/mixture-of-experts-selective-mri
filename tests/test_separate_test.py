@@ -54,3 +54,12 @@ def test_early_stopping_window_and_min_index():
     assert early_stopping_epoch(c, patience=20, window=1, min_index=4)["index"] >= 4
     with pytest.raises(ValueError):
         early_stopping_epoch(c, min_index=len(c))
+
+
+def test_cost_sep_paths():
+    from src.cost.common import cost_csv, resolve
+    assert resolve("sep") == (SEP, SEP)
+    assert resolve("sep", "sep") == (SEP, SEP)
+    assert resolve(0) == (0, 0)
+    p = cost_csv("dinov2_vitb14", "latency", SEP)
+    assert p.parent.name == "sep_test" and p.name == "cost_latency.csv"
