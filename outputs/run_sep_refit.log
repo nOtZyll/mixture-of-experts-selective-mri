@@ -1,0 +1,48 @@
+﻿
+=== src.eval.training_curves --backbone dinov2_vitb14 --outer sep 2026-12-02T20:03:08
+  T1    selisih maks kurva eval terhadap epochs.json: 0.00e+00
+  T1c   selisih maks kurva eval terhadap epochs.json: 0.00e+00
+  T2    selisih maks kurva eval terhadap epochs.json: 0.00e+00
+  FLAIR selisih maks kurva eval terhadap epochs.json: 0.00e+00
+tersimpan: S:\skripsi-fazil\outputs\figures\dinov2_vitb14/training_curves_stage2_sep.png, training_curves_stage2_sep_<modalitas>.png
+tersimpan: S:\skripsi-fazil\outputs\figures\dinov2_vitb14/training_curves_stage3_sep.png, S:\skripsi-fazil\outputs\results\dinov2_vitb14\training_curves\stage3_sep.json
+exit 0
+=== src.cost.latency --backbone dinov2_vitb14 --outer sep --patterns full 2026-12-02T20:03:32
+Using cache found in C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+model sep, citra 99 pasien uji (sep), 1 pola, perangkat NVIDIA GeForce RTX 5090
+proposed_top_p         1111  E|S| 1.00  batch1 21.75 ms  batch16 245.7 ms
+proposed_top_k         1111  E|S| 1.00  batch1 21.61 ms  batch16 245.3 ms
+proposed_threshold     1111  E|S| 1.00  batch1 21.86 ms  batch16 245.8 ms
+pre_execution_gating   1111  E|S| 4.00  batch1 80.16 ms  batch16 948.1 ms
+post_expert_gating     1111  E|S| 4.00  batch1 78.70 ms  batch16 937.4 ms
+concat_fusion          1111  E|S| 4.00  batch1 78.31 ms  batch16 937.0 ms
+static_weight_gating   1111  E|S| 4.00  batch1 78.49 ms  batch16 938.1 ms
+single_modality        1111  E|S| 1.00  batch1 19.81 ms  batch16 234.4 ms
+tersimpan: S:\skripsi-fazil\outputs\results\dinov2_vitb14\sep_refit\cost_latency.csv
+exit 0
+=== src.cost.flops --backbone dinov2_vitb14 --outer sep --patterns full 2026-12-02T20:14:33
+W1202 20:14:34.696000 20488 site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+Using cache found in C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+C:\Users\aziz5/.cache\torch\hub\facebookresearch_dinov2_main\dinov2\layers\block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+proposed_top_p         1111  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_top_k         1111  E|S| 1.00  1297.1 GFLOPs/pasien
+proposed_threshold     1111  E|S| 1.00  1297.1 GFLOPs/pasien
+pre_execution_gating   1111  E|S| 4.00  5188.2 GFLOPs/pasien
+post_expert_gating     1111  E|S| 4.00  5188.1 GFLOPs/pasien
+concat_fusion          1111  E|S| 4.00  5188.1 GFLOPs/pasien
+static_weight_gating   1111  E|S| 4.00  5188.1 GFLOPs/pasien
+single_modality        1111  E|S| 1.00  1297.0 GFLOPs/pasien
+tersimpan: S:\skripsi-fazil\outputs\results\dinov2_vitb14\sep_refit\cost_flops.csv
+exit 0
+=== selesai 2026-12-02T20:16:11
