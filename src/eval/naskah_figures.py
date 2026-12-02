@@ -197,7 +197,7 @@ def auc_by_pattern(backbone):
     pats = _urut_pola(bp["pattern"].unique())
     A = bp.pivot_table(index="pattern", columns="label", values="auc").reindex(index=pats, columns=labels).to_numpy()
     with naskah():
-        fig = Figure(figsize=(W, 5.0))
+        fig = Figure(figsize=(W, 3.5))
         ax = fig.subplots()
         im = ax.imshow(A, cmap=viz.SEQ, vmin=0.75, vmax=0.95, aspect="auto")
         for i in range(A.shape[0]):
@@ -227,7 +227,7 @@ def noninferiority(backbone):
                .sort_values(["o1", "o2", "comparator"]).reset_index(drop=True)
     margin = CFG["eval"]["ni_margin"]
     with naskah():
-        fig = Figure(figsize=(W, 4.4))
+        fig = Figure(figsize=(W, 3.6))
         ax = fig.subplots()
         ylab = []
         for i, r in boot.iterrows():
@@ -264,7 +264,7 @@ def noninferiority_by_pattern(backbone):
     comps = [c for c in COMP if c in set(per["comparator"])]
     margin = CFG["eval"]["ni_margin"]
     with naskah():
-        fig = Figure(figsize=(W, 4.6))
+        fig = Figure(figsize=(W, 4.2))
         ax = fig.subplots()
         for j, m in enumerate(comps):
             d = per[per["comparator"] == m].set_index("pattern").loc[pats]
