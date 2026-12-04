@@ -193,8 +193,8 @@ def sumbu_koma(ax, axis="y", d=None):
 
 # Nama metode pada naskah (sama dengan Tabel 4.7); istilah Inggris miring.
 METHOD_LABEL_NASKAH = {
-    "proposed_top_p": "Top-p (diusulkan)", "proposed_top_k": "Top-k (eksplorasi)",
-    "proposed_threshold": it("Threshold") + " (eksplorasi)", "pre_execution_gating": "Seluruh " + it("expert") + " (p = 1,0)",
+    "proposed_top_p": it("Selective Expert Execution") + " (diusulkan)", "proposed_top_k": "Aturan Top-k",
+    "proposed_threshold": "Aturan " + it("threshold"), "pre_execution_gating": "Seluruh " + it("expert") + " (p = 1,0)",
     "proposed_entropy": "Konfigurasi " + it("entropy"), "proposed_curriculum": "Konfigurasi " + it("curriculum"),
     "concat_fusion": it("Concatenation Fusion"), "post_expert_gating": it("Post-Expert Gating"),
     "static_weight_gating": it("Static-Weight Gating"), "single_modality": "T1c tunggal (acuan)",
