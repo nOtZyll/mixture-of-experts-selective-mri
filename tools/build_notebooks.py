@@ -6,6 +6,8 @@ Jalankan:  python tools/build_notebooks.py               (semua notebook)
                salinan sensitivity analysis (technical.md §18.1) di notebooks/sensitivity_resnet34/: notebook yang
                memakai BACKBONE (04–11, 13), dengan BACKBONE = "resnet34"; notebook utama tidak tersentuh
 Notebook hasilnya tidak berisi output dan MENIMPA notebook lama beserta outputnya.
+Sejak 9 Des 2026 notebook berisi sel Gambar/Tabel naskah (metadata "naskah") yang tidak ada di tools/nb_part_*.py.
+Notebook seperti itu dilewati kecuali diberi --timpa.
 """
 import copy
 import sys
@@ -48,6 +50,8 @@ def main():
     OUT.mkdir(exist_ok=True)
     args = sys.argv[1:]
     backbone = None
+    timpa = "--timpa" in args
+    args = [a for a in args if a != "--timpa"]
     if "--backbone" in args:
         i = args.index("--backbone")
         backbone = args[i + 1]
@@ -68,7 +72,11 @@ def main():
             nb.metadata = {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                            "language_info": {"name": "python"}}
             nbf.validate(nb)
-            nbf.write(nb, out_dir / name)
+            lama = out_dir / name
+            if not timpa and lama.exists() and '"naskah": true' in lama.read_text(encoding="utf-8"):
+                print(f"dilewati (berisi sel naskah; pakai --timpa untuk menimpa): {lama}")
+                continue
+            nbf.write(nb, lama)
             print(out_dir / name)
 
 

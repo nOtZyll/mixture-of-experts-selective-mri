@@ -52,6 +52,11 @@ def show_png(path, width=900):
         md(f"*{path} belum ada.*")
 
 
+def show_table(df: pd.DataFrame):
+    """Tabel naskah tanpa kolom indeks."""
+    display(df.style.hide(axis="index"))
+
+
 def ci_table(df: pd.DataFrame, metrics, label_col="label", digits=3) -> pd.DataFrame:
     """AUC sebagai 'titik [bawah–atas]' (IK 95% bootstrap); metrik lain nilai titik."""
     out = pd.DataFrame({"metode": [viz.METHOD_LABEL.get(x, x) for x in df[label_col]]})

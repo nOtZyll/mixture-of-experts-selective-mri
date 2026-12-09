@@ -1,9 +1,10 @@
 """Beri label ulang gambar kualitatif yang sudah ada dengan gaya naskah, tanpa membaca cache citra.
 
-Gambar di outputs/figures/<backbone>/qualitative_test/ dibuat dengan versi lama save_figure (judul y = 1, p(kelas 1),
+Gambar asli di outputs/figures/<backbone>/qualitative_test/asli/ dibuat dengan versi lama save_figure (judul y = 1, p(kelas 1),
 titik desimal, dan "dijalankan 0%/100%"; judul atas menimpa label panel). Cache citra (cache/img) hanya ada di
 komputer eksperimen, sehingga keempat panel MRI diambil dari PNG lama apa adanya, lalu label disusun ulang persis
 seperti src.eval.qualitative.save_figure versi sekarang dari qualitative_disagreement.csv dan qualitative_worst.csv.
+Hasilnya disimpan di outputs/figures/<backbone>/qualitative_test/ dengan nama yang sama; berkas di asli/ tidak diubah.
 Bila cache citra tersedia, cukup jalankan  python -m src.eval.qualitative --backbone <b> --figures.
 
     python tools/relabel_qualitative.py --backbone dinov2_vitb14
@@ -70,8 +71,7 @@ def main(argv=None):
     for tag in ("disagreement", "worst"):
         table = pd.read_csv(res / f"qualitative_{tag}.csv", index_col=0)
         for pid, row in table.iterrows():
-            png = fig_dir / f"{tag}_{pid}.png"
-            relabel(png, row, png)
+            relabel(fig_dir / "asli" / f"{tag}_{pid}.png", row, fig_dir / f"{tag}_{pid}.png")
             n += 1
     print(f"{n} gambar diberi label ulang di {fig_dir}")
     return 0

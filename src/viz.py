@@ -167,8 +167,13 @@ CLASS_LABEL_NASKAH = {0: "Derajat 2–3", 1: "Derajat 4"}
 
 @contextmanager
 def naskah():
-    """Gaya gambar naskah hanya di dalam blok ini; gaya notebook di luar blok tidak berubah."""
-    with plt.rc_context(NASKAH_RC):
+    """Gaya gambar naskah hanya di dalam blok ini; gaya notebook di luar blok tidak berubah. Blok ini mulai dari
+    pengaturan bawaan matplotlib, sehingga gaya notebook (apply_rc dan backend inline) tidak ikut mengubah gambar
+    dan hasilnya sama ketika dibuat dari notebook maupun dari terminal."""
+    import matplotlib as mpl
+    with plt.rc_context():
+        mpl.rc_file_defaults()
+        plt.rcParams.update(NASKAH_RC)
         yield
 
 
@@ -193,7 +198,7 @@ def sumbu_koma(ax, axis="y", d=None):
 
 # Nama metode pada naskah (sama dengan Tabel 4.7); istilah Inggris miring.
 METHOD_LABEL_NASKAH = {
-    "proposed_top_p": it("Selective Expert Execution") + " (diusulkan)", "proposed_top_k": "Aturan Top-k",
+    "proposed_top_p": it("Selective Expert Execution"), "proposed_top_k": "Aturan Top-k",
     "proposed_threshold": "Aturan " + it("threshold"), "pre_execution_gating": "Seluruh " + it("expert") + " (p = 1,0)",
     "proposed_entropy": "Konfigurasi " + it("entropy"), "proposed_curriculum": "Konfigurasi " + it("curriculum"),
     "concat_fusion": it("Concatenation Fusion"), "post_expert_gating": it("Post-Expert Gating"),

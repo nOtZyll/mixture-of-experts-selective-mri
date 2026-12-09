@@ -207,7 +207,7 @@ def auc_by_pattern(backbone):
                 else:
                     ax.text(j, i, koma(A[i, j], 3), ha="center", va="center", fontsize=7.5,
                             color="white" if A[i, j] > 0.87 else INK)
-        ax.set_xticks(range(len(labels)), [ML[l].replace(" (diusulkan)", "\n(diusulkan)") for l in labels],
+        ax.set_xticks(range(len(labels)), [ML[l] for l in labels],
                       rotation=35, ha="right", rotation_mode="anchor", fontsize=7.5)
         ax.set_yticks(range(len(pats)), [pattern_label(p) for p in pats], fontsize=8)
         ax.grid(False)
