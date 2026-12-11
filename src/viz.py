@@ -188,6 +188,16 @@ def koma(x, d=3) -> str:
     return f"{x:.{d}f}".replace(".", ",").replace("-", "−")
 
 
+def ribuan(x) -> str:
+    """Bilangan bulat dengan titik pemisah ribuan (gaya bahasa Indonesia)."""
+    return f"{x:,.0f}".replace(",", ".")
+
+
+def auc_ik(r) -> str:
+    """AUC beserta confidence interval 95%, misalnya '0,892 (0,857–0,923)'."""
+    return f"{koma(r['auc'])} ({koma(r['auc_low'])}–{koma(r['auc_high'])})"
+
+
 def sumbu_koma(ax, axis="y", d=None):
     """Label sumbu dengan koma desimal; d = jumlah desimal (None = otomatis dari matplotlib)."""
     def f(v, _):
@@ -210,3 +220,13 @@ RULE_LABEL_NASKAH = {"top_p": "Top-p", "top_k": "Top-k", "threshold": it("Thresh
 def pattern_label_naskah(p: str) -> str:
     """Pola ketersediaan untuk naskah: '1111' -> 'T1+T1c+T2+FLAIR'."""
     return pattern_label(p)
+
+
+# Nama metode pada tabel naskah (teks biasa, tanpa mathtext).
+METHOD_NAME_TABLE = {
+    "concat_fusion": "Concatenation Fusion", "post_expert_gating": "Post-Expert Gating",
+    "static_weight_gating": "Static-Weight Gating", "single_modality": "T1c tunggal (acuan)",
+    "proposed_threshold": "Aturan threshold", "proposed_top_k": "Aturan Top-k",
+    "pre_execution_gating": "Seluruh expert (p = 1,0)", "proposed_top_p": "Selective Expert Execution",
+    "proposed_entropy": "Entropy regularizer", "proposed_curriculum": "Curriculum learning"}
+COMPARATORS = ["concat_fusion", "post_expert_gating", "static_weight_gating"]   # urutan pembanding pada naskah

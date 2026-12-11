@@ -6,8 +6,8 @@ Jalankan:  python tools/build_notebooks.py               (semua notebook)
                salinan sensitivity analysis (technical.md §18.1) di notebooks/sensitivity_resnet34/: notebook yang
                memakai BACKBONE (04–11, 13), dengan BACKBONE = "resnet34"; notebook utama tidak tersentuh
 Notebook hasilnya tidak berisi output dan MENIMPA notebook lama beserta outputnya.
-Sejak 9 Des 2026 notebook berisi sel Gambar/Tabel naskah (metadata "naskah") yang tidak ada di tools/nb_part_*.py.
-Notebook seperti itu dilewati kecuali diberi --timpa.
+Sejak Desember 2026 kode gambar dan tabel naskah (save_naskah, show_table) ditulis langsung di sel notebook dan tidak
+ada di tools/nb_part_*.py. Notebook yang memuatnya dilewati kecuali diberi --timpa.
 """
 import copy
 import sys
@@ -73,7 +73,7 @@ def main():
                            "language_info": {"name": "python"}}
             nbf.validate(nb)
             lama = out_dir / name
-            if not timpa and lama.exists() and '"naskah": true' in lama.read_text(encoding="utf-8"):
+            if not timpa and lama.exists() and any(k in lama.read_text(encoding="utf-8") for k in ("save_naskah(", "show_table(")):
                 print(f"dilewati (berisi sel naskah; pakai --timpa untuk menimpa): {lama}")
                 continue
             nbf.write(nb, lama)

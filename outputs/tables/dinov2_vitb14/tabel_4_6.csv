@@ -1,0 +1,7 @@
+Model,Top-p,Top-k,Threshold,AUC Acuan Inner Fold,AUC Top-p Inner Fold
+Outer fold 1,"0,05",1,"0,50","0,859","0,853"
+Outer fold 2,"0,05",1,"0,50","0,890","0,885"
+Outer fold 3,"0,40",2,"0,49","0,882","0,873"
+Outer fold 4,"0,55",2,"0,32","0,847","0,840"
+Outer fold 5,"0,05",1,"0,50","0,862","0,854"
+Final model,"0,05",1,"0,50","0,869","0,859"

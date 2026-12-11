@@ -1,0 +1,7 @@
+Model,T1,T1c,T2,FLAIR
+Outer fold 1,7,20,17,17
+Outer fold 2,18,28,7,16
+Outer fold 3,16,26,18,16
+Outer fold 4,9,10,18,10
+Outer fold 5,4,29,15,16
+Final model,10,18,18,8

@@ -1,0 +1,6 @@
+Metode,Expert,Latency Batch 1 (ms),Latency Batch 16 (ms),Throughput Batch 1 (pasien/s),Throughput Batch 16 (pasien/s)
+Concatenation Fusion,4,"78,3","937,0","12,8","17,1"
+Post-Expert Gating,4,"78,7","937,4","12,7","17,1"
+Static-Weight Gating,4,"78,5","938,1","12,7","17,1"
+"Seluruh expert (p = 1,0)",4,"80,2","948,1","12,5","16,9"
+Selective Expert Execution,1,"21,7","245,7","46,0","64,9"

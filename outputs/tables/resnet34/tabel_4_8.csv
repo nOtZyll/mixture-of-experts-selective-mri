@@ -1,0 +1,5 @@
+Metode,AUC (Confidence Interval 95%),Expert,Macro F1
+Concatenation Fusion,"0,861 (0,826–0,893)","2,13","0,733"
+Post-Expert Gating,"0,856 (0,821–0,889)","2,13","0,727"
+Static-Weight Gating,"0,856 (0,821–0,889)","2,13","0,724"
+Selective Expert Execution,"0,855 (0,820–0,889)","1,62","0,722"

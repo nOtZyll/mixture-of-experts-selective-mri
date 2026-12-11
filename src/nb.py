@@ -52,8 +52,22 @@ def show_png(path, width=900):
         md(f"*{path} belum ada.*")
 
 
-def show_table(df: pd.DataFrame):
-    """Tabel naskah tanpa kolom indeks."""
+def save_naskah(fig, path, width=900):
+    """Simpan gambar naskah (300 dpi, tepi rapat) ke path, lalu tampilkan berkas PNG yang tersimpan."""
+    from pathlib import Path
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=viz.NASKAH_DPI, bbox_inches="tight", pad_inches=0.03)
+    show_png(path, width)
+    return path
+
+
+def show_table(df: pd.DataFrame, path=None):
+    """Tabel naskah tanpa kolom indeks; bila path diberikan, isinya juga disimpan sebagai CSV di path itu."""
+    if path is not None:
+        from pathlib import Path
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(path, index=False, encoding="utf-8")
     display(df.style.hide(axis="index"))
 
 

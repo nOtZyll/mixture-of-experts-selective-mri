@@ -1,0 +1,6 @@
+Metode,Expert Lengkap,Latency Lengkap (ms),GFLOPs Lengkap,Latency 15 Pola (ms),GFLOPs 15 Pola
+Concatenation Fusion,"4,00","23,8",821,"12,9",438
+Post-Expert Gating,"4,00","24,2",821,"13,2",438
+Static-Weight Gating,"4,00","24,0",821,"13,1",438
+T1c tunggal (acuan),"1,00","6,2",205,"6,2",205
+Selective Expert Execution,"2,56","16,5",525,"11,7",332

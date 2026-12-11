@@ -1,0 +1,6 @@
+Bagian,Pasien,Derajat 2–3,Derajat 4,Peran
+Test set setiap outer fold,99,19–20,79–80,Evaluasi
+Development set setiap outer fold,396,79–80,316–317,Training dan pemilihan
+Inner fold validasi,79–80,15–16,63–64,Pemilihan
+Final model: data di luar test set,396,79,317,Pemilihan dan training
+Final model: test set,99,20,79,Pengujian

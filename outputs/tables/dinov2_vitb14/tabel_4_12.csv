@@ -1,0 +1,6 @@
+Metode,IDH Mutan (103 Pasien),IDH Wildtype (392 Pasien)
+Concatenation Fusion,"0,740 (0,632–0,839)","0,878 (0,820–0,925)"
+Post-Expert Gating,"0,733 (0,622–0,836)","0,913 (0,870–0,950)"
+Static-Weight Gating,"0,742 (0,634–0,840)","0,894 (0,842–0,936)"
+T1c tunggal (acuan),"0,652 (0,520–0,777)","0,897 (0,843–0,941)"
+Selective Expert Execution,"0,693 (0,571–0,806)","0,906 (0,852–0,949)"

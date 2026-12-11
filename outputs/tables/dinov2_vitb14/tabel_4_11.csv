@@ -1,0 +1,6 @@
+Metode,AUC (Confidence Interval 95%),Expert,Precision Derajat 2–3 / 4,Recall Derajat 2–3 / 4,Macro F1,Balanced Accuracy
+Concatenation Fusion,"0,905 (0,841–0,958)","4,00","0,548 / 0,956","0,850 / 0,823","0,776","0,836"
+Post-Expert Gating,"0,915 (0,853–0,963)","4,00","0,545 / 0,970","0,900 / 0,810","0,781","0,855"
+Static-Weight Gating,"0,908 (0,844–0,959)","4,00","0,545 / 0,970","0,900 / 0,810","0,781","0,855"
+T1c tunggal (acuan),"0,886 (0,813–0,947)","1,00","0,370 / 1,000","1,000 / 0,570","0,633","0,785"
+Selective Expert Execution,"0,885 (0,811–0,946)","1,00","0,425 / 0,949","0,850 / 0,709","0,689","0,779"

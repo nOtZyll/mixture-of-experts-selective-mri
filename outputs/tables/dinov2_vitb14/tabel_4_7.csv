@@ -1,0 +1,9 @@
+Metode,AUC (Confidence Interval 95%),Expert,Macro F1,Balanced Accuracy
+Concatenation Fusion,"0,891 (0,857–0,922)","4,00","0,755","0,803"
+Post-Expert Gating,"0,904 (0,872–0,932)","4,00","0,763","0,817"
+Static-Weight Gating,"0,900 (0,868–0,929)","4,00","0,769","0,821"
+T1c tunggal (acuan),"0,879 (0,844–0,910)","1,00","0,744","0,770"
+Aturan threshold,"0,887 (0,852–0,920)","1,00","0,753","0,802"
+Aturan Top-k,"0,893 (0,857–0,924)","1,40","0,767","0,813"
+"Seluruh expert (p = 1,0)","0,898 (0,865–0,927)","4,00","0,765","0,818"
+Selective Expert Execution,"0,892 (0,857–0,923)","1,58","0,763","0,811"

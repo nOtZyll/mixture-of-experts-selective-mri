@@ -1,0 +1,7 @@
+Model,Objective Entropy Regularizer,Objective Curriculum Learning,Strategi Terpilih,Epoch,Koefisien Usefulness Loss
+Outer fold 1,"0,4709","0,4731",Entropy regularizer,25,"0,14"
+Outer fold 2,"0,4176","0,4203",Entropy regularizer,29,"0,41"
+Outer fold 3,"0,4363","0,4351",Curriculum learning,21,"2,50"
+Outer fold 4,"0,4867","0,4868",Entropy regularizer,31,"1,62"
+Outer fold 5,"0,4693","0,4692",Curriculum learning,42,"4,13"
+Final model,"0,4607","0,4618",Entropy regularizer,33,"0,56"
