@@ -12,12 +12,19 @@ Tahap 3 (routing dan pembanding): dibaca dari berkas yang sudah ada, tanpa train
     di-tuning, kurva gabungan yang dihaluskan) atau stage3/{metode}/epochs.json (concat, static);
   - loss train dan L_val per epoch dari riwayat checkpoint run cv0..cv4 (sampai epoch terpilih) dan loss train
     run final.
+Rekaman ulang Tahap 3 (--stage3-rekam, 21 Des 2026): sama seperti Tahap 2, run inner cv0..cv4 setiap metode
+diulang dari feature cache sampai max_epochs dengan hyperparameter terpilih dan seed yang sama (set_seed di awal
+train_stage3), sambil merekam loss train dan L_val tiap epoch. Kurva L_val yang dihaluskan dibandingkan dengan
+kurva pemilihan epoch yang tersimpan, dan loss train sampai epoch terpilih dibandingkan dengan riwayat checkpoint
+cv0..cv4 (bukti pengulangan identik). Checkpoint, hyperparameter, dan epoch terpilih tidak berubah. Hasil:
+stage3_{outer}_rekam.json, dipakai Gambar 4.13 agar kurvanya lengkap sampai epoch ke-60 seperti Gambar 4.8-4.11.
 Loss train Tahap 3 dihitung pada pola ketersediaan acak dan memuat suku regularisasi (entropi, kegunaan), dan
 pada curriculum hanya atas pasien yang sudah masuk pool. L_val = rata-rata WCE atas 15 pola tanpa regularisasi.
 Keduanya tidak setara persis; yang dibaca adalah bentuk kurvanya.
 
-Output: outputs/results/{backbone}/training_curves/stage2_{outer}.json dan stage3_{outer}.json
-Jalankan:  python -m src.eval.training_curves --backbone dinov2_vitb14 [--outer sep] [--recompute]
+Output: outputs/results/{backbone}/training_curves/stage2_{outer}.json, stage3_{outer}.json, dan
+stage3_{outer}_rekam.json (dengan --stage3-rekam)
+Jalankan:  python -m src.eval.training_curves --backbone dinov2_vitb14 [--outer sep] [--recompute] [--stage3-rekam]
 """
 import argparse
 import sys
@@ -97,11 +104,58 @@ def stage3_data(backbone: str, outer) -> dict:
     return res
 
 
+def stage3_rekam_json(backbone: str, outer):
+    return paths.results_dir(backbone) / "training_curves" / f"stage3_{outer}_rekam.json"
+
+
+def stage3_curves(backbone: str, outer, recompute: bool = False) -> dict:
+    """Kurva loss train dan L_val run inner cv0..cv4 Tahap 3 sampai max_epochs (diulang dari feature cache).
+
+    Membutuhkan feature cache, checkpoint expert Tahap 2, logit kegunaan cross-fit, dan berkas tuning/epochs Tahap 3
+    outer ini. stage3_{outer}.json harus sudah ada (ditulis main sebelum fungsi ini) sebagai pembanding."""
+    path = stage3_rekam_json(backbone, outer)
+    if path.exists() and not recompute:
+        return load_json(path)
+    from src.data.datasets import FeatureBank
+    from src.data.splits import load_splits
+    from src.train.epochs import choose_epochs
+    from src.train.stage3_routing import S3, inner_folds_data, min_epoch_index, train_stage3, tuned_hp, untuned_hp
+
+    lama = load_json(paths.results_dir(backbone) / "training_curves" / f"stage3_{outer}.json")["methods"]
+    bank = FeatureBank(backbone, get_device())
+    splits = load_splits()
+    max_ep = int(S3["max_epochs"])
+    out = {"created": now(), "backbone": backbone, "outer": outer, "max_epochs": max_ep, "methods": {}}
+    for name in STAGE3_METHODS:
+        hp = tuned_hp(backbone, outer, name)[0] if name in TUNED else untuned_hp(backbone, outer)
+        tr_c, ev_c, sizes = [], [], []
+        for run, idx, experts, use_logits in inner_folds_data(bank, splits, backbone, name, outer):
+            res = train_stage3(name, bank, idx, bank.h(), experts, hp, max_ep, record_eval=True,
+                               use_logits=use_logits)
+            tr_c.append([r["train_loss"] for r in res["history"]])
+            ev_c.append(res["curve"])
+            sizes.append(len(idx["eval"]))
+        sel = choose_epochs(ev_c, sizes, min_epoch_index(name))
+        e = int(lama[name]["epochs"])
+        d_sm = float(np.max(np.abs(np.asarray(sel["smoothed"]) - np.asarray(lama[name]["smoothed"]))))
+        d_tr = float(np.max(np.abs(np.mean(tr_c, 0)[:e] - np.asarray(lama[name]["cv_train"]))))
+        out["methods"][name] = {"train": tr_c, "eval": ev_c, "sizes": sizes, "epochs": e,
+                                "epochs_ulang": int(sel["epochs"]), "max_abs_diff_smoothed": d_sm,
+                                "max_abs_diff_cv_train": d_tr}
+        cek = "OK" if sel["epochs"] == e else "BEDA"
+        print(f"  {name:<22} epoch tersimpan {e:>2}, epoch ulang {sel['epochs']:>2} [{cek}]  "
+              f"selisih maks kurva halus {d_sm:.2e}, loss train {d_tr:.2e}")
+    save_json(out, path)
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backbone", required=True, choices=BACKBONES)
     ap.add_argument("--outer", default="full")
-    ap.add_argument("--recompute", action="store_true", help="ulang run Tahap 2 walaupun JSON sudah ada")
+    ap.add_argument("--recompute", action="store_true", help="ulang run Tahap 2 (dan Tahap 3 bila --stage3-rekam) walaupun JSON sudah ada")
+    ap.add_argument("--stage3-rekam", action="store_true",
+                    help="rekam ulang loss train dan L_val Tahap 3 sampai max_epochs (butuh feature cache)")
     args = ap.parse_args(argv)
     outer = parse_outer(args.outer)
     stage2_curves(args.backbone, outer, args.recompute)
@@ -113,6 +167,9 @@ def main(argv=None):
         print(f"tersimpan: {js}")
     except (FileNotFoundError, SystemExit):           # checkpoint tidak ada (misalnya laptop penulis): JSON lama dipakai
         print(f"checkpoint Tahap 3 tidak ada, memakai {js}")
+    if args.stage3_rekam:
+        stage3_curves(args.backbone, outer, args.recompute)
+        print(f"tersimpan: {stage3_rekam_json(args.backbone, outer)}")
     return 0
 
 
